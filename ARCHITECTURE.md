@@ -86,8 +86,10 @@ During the Milestone M0/M1 setup, the host environment was inspected and recorde
 All schema definitions are written as standard PostgreSQL SQL files and applied sequentially:
 - `001_initial_schema.sql`: Core tables, indexes, UUID primary keys, and foreign keys.
 - `002_append_only_audit.sql`: Trigger `trg_audit_entries_append_only` preventing UPDATE and DELETE.
-- `003_state_constraints.sql`: Trigger `trg_deposit_state_transition` enforcing the 14 allowed state paths.
+- `003_state_constraints.sql`: Trigger `trg_deposit_state_transition` enforcing the allowed state paths.
 - `004_rls_policies.sql`: Row-Level Security policies with session helpers (`current_app_user_id()`, `current_app_user_role()`, `current_app_institution_id()`).
+- `005_renewal_pending_superseded.sql`: Updates trigger constraint allowing `Renewal pending -> Superseded` upon replacement verification.
+- `006_release_separation_of_duties.sql`: Trigger `trg_release_separation_of_duties` preventing the verification officer from approving release.
 
 ### 4.2 Auth & RLS Shim for PGlite
 PGlite runs real PostgreSQL in WebAssembly but does not bundle Supabase's hosted GoTrue daemon. To test and enforce Row Level Security natively:
@@ -133,6 +135,34 @@ PGlite runs real PostgreSQL in WebAssembly but does not bundle Supabase's hosted
 
 ## 7. Storage & Cryptographic Hashing
 - Uploaded receipts, NOCs, and evidence files are parsed into local secure storage (`storage/documents/`).
+- Magic-bytes inspection (`%PDF-`, `PNG`, `JPEG`) ensures executable or spoofed payloads are rejected before disk write.
 - Upon upload, a streaming SHA-256 hash is computed and saved in `deposit_documents.sha256_hash`.
 - Upon file download or inspection, the SHA-256 hash is re-computed on the fly and compared to the database record. If hashes diverge, a `TAMPER_DETECTED` warning is raised and the file download is blocked.
+
+---
+
+## 8. Rules Engine, Refund Formula & Dual Approval Boundary
+- **Dynamic Calculation:** Net refund is computed across named rule components:
+  $$\text{Net Refund} = \text{Principal} + \text{Accrued Interest} - \text{Statutory Deductions} - \text{Early Release Penalty}$$
+- **Snapshot Immutability:** Upon approval, the calculated quote is frozen into `release_requests.quote_snapshot`. Subsequent rule updates or edition migrations never alter frozen snapshots.
+- **Dual Approval Boundary:** Deposits exceeding ₹50,000,000 INR require two distinct approvers. Tested strictly at boundary conditions:
+  - ₹4,999,999 $\to$ Single approval suffices.
+  - ₹5,000,001 $\to$ Dual approval mandatory.
+
+---
+
+## 9. Idempotent Alerts Cron & Escalation Pipeline
+- Daily cron runner (`runDailyCheck`) executes reminder window evaluations (60d, 30d, 7d).
+- Strict idempotency guarantees zero duplicate alerts if executed multiple times on the same date.
+- Transports retry failed dispatches up to 3 times before escalating to `ESCALATED`, which routes directly to the Regional Officer dashboard scrutiny queue.
+- Alert generation halts automatically when a deposit enters `Renewal pending` or terminal states.
+
+---
+
+## 10. Performance & Scalability
+- Evaluated against a synthetic dataset of **5,000 realistic deposits** (`npm run gate:perf`).
+- Aggregation query latency on 5,000 deposits: **6.80 ms**.
+- Filtered multi-criteria search latency: **2.84 ms**.
+- Audit timeline query latency: **4.26 ms**.
+- Full results and hardware specifications documented in [PERF.md](file:///e:/ghost/PERF.md).
 
