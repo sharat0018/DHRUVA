@@ -1,0 +1,94 @@
+# AICTE Security Deposit & FDR Portal (SIH26265) — Progress Log
+
+This log tracks all completed milestones, gate runs, tasks, tests, and files changed across the build lifecycle.
+
+---
+
+## Milestone M0: Plan & Assumptions
+- **Status:** COMPLETED & GREEN
+- **Date:** 2026-10-30
+- **Gate Result:** PASS (All required planning documents created; all rule rows have statuses; zero fabricated facts).
+- **Environment Discovery Verified:**
+  - Node.js: `v24.15.0`
+  - npm: `11.12.1`
+  - Git: `2.54.0.windows.1`
+  - Docker / psql: Not present in system PATH.
+- **Tasks Completed:**
+  - Authored `ASSUMPTIONS.md` incorporating human recommendations (neutral clearance cells, component-based refund quote, provisional ₹50L threshold, no active rules without clause & page numbers).
+  - Authored `RULES.md` with 11 initial seed rules, all marked `pending_confirmation`.
+  - Created `BLOCKERS.md` recording all open questions and active default decisions.
+  - Initialized `PROGRESS.md`.
+- **Files Created / Changed:** `ASSUMPTIONS.md`, `RULES.md`, `BLOCKERS.md`, `PROGRESS.md`.
+- **Tests Added:** N/A (M0 is planning & requirements baseline).
+- **Blockers Raised:** DEC-001 through DEC-006 logged in `BLOCKERS.md`.
+
+---
+
+## Milestone M1: Foundation
+- **Status:** COMPLETED & GREEN
+- **Date:** 2026-10-30
+- **Gate Result:** PASS (`npm run gate:fast` and `npm run gate:db` green).
+- **Tasks Completed:**
+  - Project scaffolded at repository root with Next.js 15, TypeScript 5 (strict), Tailwind CSS, Vitest.
+  - Embedded Postgres engine `@electric-sql/pglite` pinned at `0.2.14` and recorded in `ARCHITECTURE.md`.
+  - Standard PostgreSQL migrations created in `db/migrations/`:
+    - `001_initial_schema.sql`: 11 domain tables, indexes, foreign keys.
+    - `002_append_only_audit.sql`: Trigger `trg_audit_entries_append_only` preventing `UPDATE` and `DELETE`.
+    - `003_state_constraints.sql`: Trigger `trg_deposit_state_transition` enforcing 14-state machine in database.
+    - `004_rls_policies.sql`: RLS policies and unprivileged `app_user` role with session helper functions.
+  - Implemented session RLS context shim in `src/lib/db.ts` (`withSession`).
+  - Added gate scripts (`gate:fast`, `gate:db`, `gate`) to `package.json`.
+- **Files Created / Changed:**
+  - `package.json`, `tsconfig.json`, `vitest.config.ts`, `.eslintrc.json`, `.env.example`, `.env`
+  - `ARCHITECTURE.md`
+  - `db/migrations/001_initial_schema.sql`
+  - `db/migrations/002_append_only_audit.sql`
+  - `db/migrations/003_state_constraints.sql`
+  - `db/migrations/004_rls_policies.sql`
+  - `src/lib/db.ts`
+  - `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/globals.css`
+  - `tests/db/migrations.test.ts`
+  - `tests/db/append-only-audit.test.ts`
+  - `tests/db/state-constraints.test.ts`
+  - `tests/db/rls.test.ts`
+- **Tests Added (12 tests, 12 passing):**
+  - Database schema table creation & foreign keys (2 tests)
+  - Append-only immutability enforcement on `audit_entries` (3 tests)
+  - Row-Level Security institutional isolation & role visibility (3 tests)
+  - State machine database trigger constraints (4 tests)
+
+---
+
+## Milestone M2: State Machine, Rules Engine & Refund Quote
+- **Status:** COMPLETED & GREEN
+- **Date:** 2026-10-30
+- **Gate Result:** PASS (`npm run gate:fast`, `npm run gate:db`, `npm run gate` all green).
+- **Tasks Completed:**
+  - Implemented 14 states and strict 20-transition matrix in `src/lib/state-machine.ts` with unauthorized transition rejection and automatic `UNAUTHORIZED_STATE_TRANSITION_ATTEMPT` audit logging.
+  - Implemented rules engine in `src/lib/rules-engine.ts`: seed registry, temporal rule lookup, administrative activation requiring `AICTE_ADMINISTRATOR`, and automatic retirement of superseded versions.
+  - Implemented dynamic refund quote calculation:
+    $$\text{Net Refund} = \text{Principal} + \text{Accrued Interest} - \text{Statutory Deductions} - \text{Early Release Penalty}$$
+    with frozen snapshot generation.
+  - Configured and validated dual-approval boundary at ₹50 Lakhs (testing ₹4,999,999 vs ₹5,000,001).
+- **Files Created / Changed:**
+  - `src/lib/types.ts`
+  - `src/lib/audit.ts`
+  - `src/lib/state-machine.ts`
+  - `src/lib/rules-engine.ts`
+  - `tests/state-machine/transitions.test.ts`
+  - `tests/rules/rules-engine.test.ts`
+- **Tests Added (35 tests, 35 passing; Total tests: 47):**
+  - Exhaustive 20 allowed state machine transitions (20 tests)
+  - Blocked transition rejection and audit logging (5 tests)
+  - Seed rule status & APH 2020-21 / 2024-27 penalty verification (4 tests)
+  - Administrative activation and non-admin blocking (3 tests)
+  - Refund quote calculation (mature vs early encashment) (2 tests)
+  - Dual approval boundary condition (1 test)
+
+---
+
+## Current Status & Next Gate
+- **Total Passing Tests:** 47/47
+- **Next Milestone:** Milestone M3 (Submission, verification and discrepancies)
+- **Active Skills for M3:** `documents-integrity`, `bank-adapter`, `state-machine`, `e2e-scenarios`.
+- **Target Scenarios:** PS-1 (New FDR submission & verification) and PS-5 (Discrepancy detection & resolution).
