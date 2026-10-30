@@ -69,3 +69,4 @@
 - Multi-criteria filtered search with pagination: **20.51ms**.
 - Single deposit timeline reconstruction: **46.83ms**.
 - 500-row statutory CSV export generation: **82.25ms**.
+

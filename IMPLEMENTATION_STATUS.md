@@ -63,3 +63,4 @@
 | **Discrepancy management** | Formal field-level discrepancy isolation with blocking state transitions and auditable resolution notes. | `src/lib/deposit-service.ts` |
 | **Release & refund workflow** | 3 mandatory clearance cells (Approval, Finance, Regional), dual approval for deposits > ₹50 Lakhs, and quote freezing. | `src/lib/release-service.ts` |
 | **Regulatory compliance & audit history** | Append-only database triggers blocking UPDATE/DELETE and sequential audit event reconstruction. | `src/lib/audit.ts` |
+

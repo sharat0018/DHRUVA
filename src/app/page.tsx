@@ -66,11 +66,58 @@ export default function HomePage() {
     localStorage.removeItem('dhruva_portal_user');
   };
 
-  const handleRoleChange = (newRole: UserRole) => {
+  const handleRoleChange = async (newRole: UserRole) => {
     if (!currentUser) return;
-    const updated = { ...currentUser, role: newRole };
-    setCurrentUser(updated);
-    localStorage.setItem('dhruva_portal_user', JSON.stringify(updated));
+    try {
+      // Authenticate as canonical user for this role via /api/auth/login
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ quickRole: newRole }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setCurrentUser(json.user);
+        localStorage.setItem('dhruva_portal_user', JSON.stringify(json.user));
+        // Reset query filters so the new role sees their relevant deposits
+        setSearchQuery('');
+        setSelectedState('');
+        setMinAmount('');
+        setMaxAmount('');
+        const roleLabels: Record<string, string> = {
+          INSTITUTION_USER: 'Technical Institution (Apex Institute)',
+          REGIONAL_OFFICER: 'Regional Officer (Northern Region)',
+          VERIFICATION_OFFICER: 'Bank Verification Cell',
+          RELEASE_APPROVER: 'Statutory Release Authority',
+          AICTE_ADMINISTRATOR: 'AICTE Headquarters Admin',
+          AUDITOR: 'Statutory Auditor (CAG)',
+        };
+        setBannerMessage(
+          `Statutory Persona Switched: Now acting as ${json.user.name} (${roleLabels[newRole] || newRole}). ${newRole === 'INSTITUTION_USER' ? 'Scoped to Apex Institute of Technology.' : 'Council-wide jurisdiction active across all technical institutions.'}`
+        );
+      } else {
+        // Fallback with proper institution scoping
+        const isInst = newRole === 'INSTITUTION_USER';
+        const updated: AuthUser = {
+          ...currentUser,
+          role: newRole,
+          institutionId: isInst ? (currentUser.institutionId || '10dd8670-77ff-4a9f-8c5c-4312f9140773') : undefined,
+          institutionName: isInst ? (currentUser.institutionName || 'Apex Institute of Technology') : undefined,
+        };
+        setCurrentUser(updated);
+        localStorage.setItem('dhruva_portal_user', JSON.stringify(updated));
+      }
+    } catch {
+      const isInst = newRole === 'INSTITUTION_USER';
+      const updated: AuthUser = {
+        ...currentUser,
+        role: newRole,
+        institutionId: isInst ? (currentUser.institutionId || '10dd8670-77ff-4a9f-8c5c-4312f9140773') : undefined,
+        institutionName: isInst ? (currentUser.institutionName || 'Apex Institute of Technology') : undefined,
+      };
+      setCurrentUser(updated);
+      localStorage.setItem('dhruva_portal_user', JSON.stringify(updated));
+    }
   };
 
   // Load Dashboard Data
@@ -209,6 +256,7 @@ export default function HomePage() {
         isSeeding={isSeeding}
         pendingActionsCount={actionsDue.length}
         totalDepositsCount={totalCount}
+        onExportCSV={handleExportCSV}
         isOpenMobile={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
@@ -219,6 +267,7 @@ export default function HomePage() {
           user={currentUser}
           currentSection={currentSection}
           onToggleSidebar={() => setIsMobileSidebarOpen((prev) => !prev)}
+          onRoleChange={handleRoleChange}
         />
 
         <div className="flex-1 overflow-y-auto">
@@ -252,6 +301,8 @@ export default function HomePage() {
                 onOpenRulebookModal={() => setCurrentSection('RULES')}
                 onRunDailyCheck={handleRunDailyCheck}
                 isCheckingAlerts={isCheckingAlerts}
+                onSelectSection={(sec) => setCurrentSection(sec)}
+                onExportCSV={handleExportCSV}
               />
 
               {/* Quick Preview of Deposits Table */}
@@ -259,10 +310,16 @@ export default function HomePage() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
                     <h2 className="text-[18px] sm:text-[20px] font-bold text-[#262626] tracking-tight font-serif">
-                      Recent Deposits Registry
+                      {currentUser.role === 'INSTITUTION_USER'
+                        ? 'Apex Institute Compliance Deposits'
+                        : currentUser.role === 'AUDITOR'
+                        ? 'Statutory Cross-Council Audit Registry'
+                        : 'Active Institutional Security Deposits'}
                     </h2>
                     <p className="text-[14px] text-[#595959] mt-0.5">
-                      Live statutory registry records under your role authorization
+                      {currentUser.role === 'INSTITUTION_USER'
+                        ? 'Monitored Fixed Deposit Receipts for Apex Institute of Technology'
+                        : 'Live statutory registry records under your role authorization'}
                     </p>
                   </div>
                   <button
@@ -289,6 +346,7 @@ export default function HomePage() {
                   onSelectDeposit={(id) => setSelectedDepositId(id)}
                   onExportCSV={handleExportCSV}
                   onResetFilters={handleResetFilters}
+                  currentRole={currentUser.role}
                 />
               </div>
             </div>
@@ -321,6 +379,7 @@ export default function HomePage() {
                 onSelectDeposit={(id) => setSelectedDepositId(id)}
                 onExportCSV={handleExportCSV}
                 onResetFilters={handleResetFilters}
+                currentRole={currentUser.role}
               />
             </div>
           )}
@@ -385,7 +444,15 @@ export default function HomePage() {
                         }}
                         className="h-8 px-3.5 rounded-lg bg-[#1F497D] text-white text-[13px] font-semibold hover:bg-[#16365C] transition shadow-xs shrink-0"
                       >
-                        Open Scrutiny &rarr;
+                        {currentUser.role === 'INSTITUTION_USER'
+                          ? 'Rectify / Submit →'
+                          : currentUser.role === 'VERIFICATION_OFFICER'
+                          ? 'Verify Genuineness →'
+                          : currentUser.role === 'RELEASE_APPROVER'
+                          ? 'Review & Approve →'
+                          : currentUser.role === 'AUDITOR'
+                          ? 'Inspect Record →'
+                          : 'Open Scrutiny →'}
                       </button>
                     </div>
                   ))}

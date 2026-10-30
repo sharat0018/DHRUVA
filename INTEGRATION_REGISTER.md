@@ -51,3 +51,4 @@ flowchart LR
 ### 2.4 AICTE e-Governance Portal
 - **Target Protocol**: REST OAuth 2.0 institutional single sign-on.
 - **Use Case**: Continuous synchronization of institution approval status, intake changes, and closure mandates.
+

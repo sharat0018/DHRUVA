@@ -177,3 +177,4 @@ Enforces the 20 legal transitions across the 14 states at the database engine le
 ### 3.3 Multi-Tenant Row-Level Security (`004_rls_policies.sql`)
 Enables PostgreSQL RLS on `deposits`, `documents`, `institutions`, and `release_requests`.
 `INSTITUTION_USER` cannot see or modify rows outside their `current_setting('app.current_institution_id')`.
+

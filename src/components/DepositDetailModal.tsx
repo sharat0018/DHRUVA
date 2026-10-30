@@ -305,114 +305,213 @@ export default function DepositDetailModal({
         {deposit && (
           <div className="px-6 py-3 bg-[#EEF3F9] border-b border-[#D2DFEE] flex flex-wrap items-center justify-between gap-3">
             <div className="text-[13px] text-[#262626] font-medium flex items-center gap-2">
-              <span className="text-[#595959]">Statutory Actions for</span>
+              <span className="text-[#595959]">Statutory State:</span>
               <span className="font-bold bg-white px-2.5 py-0.5 rounded border border-[#D2DFEE]">
                 {deposit.current_state.replace(/_/g, ' ')}
               </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {/* Actions in Furnished */}
-              {deposit.current_state === 'Furnished' && (
-                <>
-                  <button
-                    disabled={actionLoading}
-                    onClick={handleVerifyBankConfirmation}
-                    className="h-8 inline-flex items-center px-3 rounded-lg bg-[#0E5A26] hover:bg-[#093C19] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
-                  >
-                    ✓ Bank Confirmation (Simulated)
-                  </button>
-                  <button
-                    disabled={actionLoading}
-                    onClick={handleVerifyManual}
-                    className="h-8 inline-flex items-center px-3 rounded-lg bg-[#075968] hover:bg-[#053D47] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
-                  >
-                    🔍 Officer Scrutiny Sign-Off
-                  </button>
-                  <button
-                    disabled={actionLoading}
-                    onClick={handleFlagDiscrepancy}
-                    className="h-8 inline-flex items-center px-3 rounded-lg bg-[#8B1E1E] hover:bg-[#5D1414] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
-                  >
-                    ⚠️ Flag Discrepancy
-                  </button>
-                </>
-              )}
-
-              {/* Actions in Discrepancy */}
-              {deposit.current_state === 'Discrepancy' && discrepancies.length > 0 && (
-                <button
-                  disabled={actionLoading}
-                  onClick={() => onOpenDiscrepancy(deposit, discrepancies.find((d: any) => d.status === 'open') || discrepancies[0])}
-                  className="h-8 inline-flex items-center px-3 rounded-lg bg-[#E87A2E] hover:bg-[#C6621B] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
-                >
-                  📝 Resolve Discrepancy with Scrutiny Note &rarr;
-                </button>
-              )}
-
-              {/* Actions in Active, Expiring, or Matured (Renewal) */}
-              {['Active', 'Expiring', 'Matured'].includes(deposit.current_state) && (
-                <button
-                  disabled={actionLoading}
-                  onClick={() => onOpenRenewal(deposit)}
-                  className="h-8 inline-flex items-center px-3 rounded-lg bg-[#1F497D] hover:bg-[#16365C] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
-                >
-                  🔄 Initiate FDR Renewal Chain
-                </button>
-              )}
-
-              {/* Actions in Matured (Release Request) */}
-              {deposit.current_state === 'Matured' && (
-                <button
-                  disabled={actionLoading}
-                  onClick={handleRequestRelease}
-                  className="h-8 inline-flex items-center px-3 rounded-lg bg-[#1F497D] hover:bg-[#16365C] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
-                >
-                  📋 Request Statutory Release
-                </button>
-              )}
-
-              {/* Actions in Release requested (Clearances) */}
-              {deposit.current_state === 'Release requested' && releaseRequest && (
-                <div className="flex items-center space-x-2">
-                  <span className="text-[12px] text-[#262626] font-semibold mr-1">Statutory Clearances:</span>
-                  {(releaseRequest.clearances || []).map((clr: any) => (
-                    <button
-                      key={clr.id}
-                      disabled={actionLoading || clr.status === 'CLEARED'}
-                      onClick={() => handleClearCell(clr.cell_name)}
-                      className={`h-8 px-2.5 rounded-lg text-[12px] font-semibold border transition ${
-                        clr.status === 'CLEARED'
-                          ? 'bg-[#EAF7EE] text-[#0E5A26] border-[#B6E2C2] cursor-default'
-                          : 'bg-white text-[#262626] border-[#D9E2EC] hover:bg-[#EEF3F9]'
-                      }`}
-                    >
-                      {clr.cell_name.replace(/_/g, ' ')}: {clr.status.replace(/_/g, ' ')}
-                    </button>
-                  ))}
+              {/* 1. AUDITOR: Strictly Read-Only */}
+              {currentRole === 'AUDITOR' && (
+                <div className="flex items-center space-x-2 text-[12px] font-semibold text-[#7A4D05] bg-[#FFF8E6] px-3 py-1.5 rounded-lg border border-[#F9DC96]">
+                  <span aria-hidden="true">⚖️</span>
+                  <span>CAG Statutory Auditor Oversight Mode (Read-Only Inspection)</span>
                 </div>
               )}
 
-              {/* Actions in Cleared (Approval) */}
-              {deposit.current_state === 'Cleared' && releaseRequest && (
-                <button
-                  disabled={actionLoading}
-                  onClick={handleApproveRelease}
-                  className="h-8 inline-flex items-center px-3 rounded-lg bg-[#0E5A26] hover:bg-[#093C19] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
-                >
-                  ✍️ Sign Official Approval &amp; Freeze Quote
-                </button>
+              {/* 2. INSTITUTION_USER: Renewal & Release Requests Only */}
+              {currentRole === 'INSTITUTION_USER' && (
+                <>
+                  {deposit.current_state === 'Furnished' && (
+                    <span className="text-[12px] text-[#0E7490] bg-[#E0F2FE] px-3 py-1.5 rounded-lg border border-[#BAE6FD] font-semibold">
+                      ⏳ Under Scrutiny by AICTE Bank Verification Cell
+                    </span>
+                  )}
+                  {deposit.current_state === 'Discrepancy' && (
+                    <span className="text-[12px] text-[#8B1E1E] bg-[#FDF0F0] px-3 py-1.5 rounded-lg border border-[#F5BEBE] font-semibold">
+                      ⚠️ Document Discrepancy Flagged – Contact Regional Officer
+                    </span>
+                  )}
+                  {['Active', 'Expiring', 'Matured'].includes(deposit.current_state) && (
+                    <button
+                      disabled={actionLoading}
+                      onClick={() => onOpenRenewal(deposit)}
+                      className="h-8 inline-flex items-center px-3 rounded-lg bg-[#1F497D] hover:bg-[#16365C] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
+                    >
+                      🔄 Initiate FDR Renewal Chain
+                    </button>
+                  )}
+                  {deposit.current_state === 'Matured' && (
+                    <button
+                      disabled={actionLoading}
+                      onClick={handleRequestRelease}
+                      className="h-8 inline-flex items-center px-3 rounded-lg bg-[#0E5A26] hover:bg-[#093C19] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
+                    >
+                      📋 Request Statutory Release
+                    </button>
+                  )}
+                  {['Release requested', 'Cleared', 'Approved'].includes(deposit.current_state) && (
+                    <span className="text-[12px] text-[#472288] bg-[#F2EDFD] px-3 py-1.5 rounded-lg border border-[#D3C4F8] font-semibold">
+                      ✍️ Release In Progress by AICTE Authorities
+                    </span>
+                  )}
+                </>
               )}
 
-              {/* Actions in Approved (Completion) */}
-              {deposit.current_state === 'Approved' && releaseRequest && (
-                <button
-                  disabled={actionLoading}
-                  onClick={handleCompleteRelease}
-                  className="h-8 inline-flex items-center px-3 rounded-lg bg-[#1F497D] hover:bg-[#16365C] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
-                >
-                  Complete Discharge &amp; Release
-                </button>
+              {/* 3. VERIFICATION_OFFICER: Bank Confirmation, Sign-Off, Flag Discrepancy */}
+              {currentRole === 'VERIFICATION_OFFICER' && (
+                <>
+                  {deposit.current_state === 'Furnished' && (
+                    <>
+                      <button
+                        disabled={actionLoading}
+                        onClick={handleVerifyBankConfirmation}
+                        className="h-8 inline-flex items-center px-3 rounded-lg bg-[#0E5A26] hover:bg-[#093C19] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
+                      >
+                        ✓ Bank Confirmation (Simulated)
+                      </button>
+                      <button
+                        disabled={actionLoading}
+                        onClick={handleVerifyManual}
+                        className="h-8 inline-flex items-center px-3 rounded-lg bg-[#075968] hover:bg-[#053D47] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
+                      >
+                        🔍 Officer Scrutiny Sign-Off
+                      </button>
+                      <button
+                        disabled={actionLoading}
+                        onClick={handleFlagDiscrepancy}
+                        className="h-8 inline-flex items-center px-3 rounded-lg bg-[#8B1E1E] hover:bg-[#5D1414] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
+                      >
+                        ⚠️ Flag Discrepancy
+                      </button>
+                    </>
+                  )}
+                  {deposit.current_state !== 'Furnished' && (
+                    <span className="text-[12px] text-[#595959] bg-white px-3 py-1.5 rounded-lg border border-[#D2DFEE]">
+                      Bank Verification Cell: Record Status Current
+                    </span>
+                  )}
+                </>
+              )}
+
+              {/* 4. REGIONAL_OFFICER: Discrepancy Resolution & Clearances */}
+              {currentRole === 'REGIONAL_OFFICER' && (
+                <>
+                  {deposit.current_state === 'Discrepancy' && discrepancies.length > 0 && (
+                    <button
+                      disabled={actionLoading}
+                      onClick={() => onOpenDiscrepancy(deposit, discrepancies.find((d: any) => d.status === 'open') || discrepancies[0])}
+                      className="h-8 inline-flex items-center px-3 rounded-lg bg-[#E87A2E] hover:bg-[#C6621B] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
+                    >
+                      📝 Resolve Discrepancy with Scrutiny Note &rarr;
+                    </button>
+                  )}
+                  {deposit.current_state === 'Furnished' && (
+                    <button
+                      disabled={actionLoading}
+                      onClick={handleFlagDiscrepancy}
+                      className="h-8 inline-flex items-center px-3 rounded-lg bg-[#8B1E1E] hover:bg-[#5D1414] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
+                    >
+                      ⚠️ Flag Scrutiny Discrepancy
+                    </button>
+                  )}
+                  {deposit.current_state === 'Release requested' && releaseRequest && (
+                    <div className="flex items-center space-x-2">
+                      <span className="text-[12px] text-[#262626] font-semibold mr-1">Regional Clearances:</span>
+                      {(releaseRequest.clearances || []).map((clr: any) => (
+                        <button
+                          key={clr.id}
+                          disabled={actionLoading || clr.status === 'CLEARED'}
+                          onClick={() => handleClearCell(clr.cell_name)}
+                          className={`h-8 px-2.5 rounded-lg text-[12px] font-semibold border transition ${
+                            clr.status === 'CLEARED'
+                              ? 'bg-[#EAF7EE] text-[#0E5A26] border-[#B6E2C2] cursor-default'
+                              : 'bg-white text-[#262626] border-[#D9E2EC] hover:bg-[#EEF3F9]'
+                          }`}
+                        >
+                          {clr.cell_name.replace(/_/g, ' ')}: {clr.status.replace(/_/g, ' ')}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              )}
+
+              {/* 5. RELEASE_APPROVER: Clearances, Quote Freeze, Dual Approval */}
+              {currentRole === 'RELEASE_APPROVER' && (
+                <>
+                  {deposit.current_state === 'Release requested' && releaseRequest && (
+                    <div className="flex items-center space-x-2">
+                      <span className="text-[12px] text-[#262626] font-semibold mr-1">Statutory Clearances:</span>
+                      {(releaseRequest.clearances || []).map((clr: any) => (
+                        <button
+                          key={clr.id}
+                          disabled={actionLoading || clr.status === 'CLEARED'}
+                          onClick={() => handleClearCell(clr.cell_name)}
+                          className={`h-8 px-2.5 rounded-lg text-[12px] font-semibold border transition ${
+                            clr.status === 'CLEARED'
+                              ? 'bg-[#EAF7EE] text-[#0E5A26] border-[#B6E2C2] cursor-default'
+                              : 'bg-white text-[#262626] border-[#D9E2EC] hover:bg-[#EEF3F9]'
+                          }`}
+                        >
+                          {clr.cell_name.replace(/_/g, ' ')}: {clr.status.replace(/_/g, ' ')}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {deposit.current_state === 'Cleared' && releaseRequest && (
+                    <button
+                      disabled={actionLoading}
+                      onClick={handleApproveRelease}
+                      className="h-8 inline-flex items-center px-3 rounded-lg bg-[#0E5A26] hover:bg-[#093C19] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
+                    >
+                      ✍️ Sign Official Dual Approval &amp; Freeze Quote
+                    </button>
+                  )}
+                  {deposit.current_state === 'Approved' && releaseRequest && (
+                    <button
+                      disabled={actionLoading}
+                      onClick={handleCompleteRelease}
+                      className="h-8 inline-flex items-center px-3 rounded-lg bg-[#1F497D] hover:bg-[#16365C] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
+                    >
+                      Complete Discharge &amp; Release
+                    </button>
+                  )}
+                </>
+              )}
+
+              {/* 6. AICTE_ADMINISTRATOR: Administrative Oversight */}
+              {currentRole === 'AICTE_ADMINISTRATOR' && (
+                <>
+                  {deposit.current_state === 'Furnished' && (
+                    <button
+                      disabled={actionLoading}
+                      onClick={handleVerifyBankConfirmation}
+                      className="h-8 inline-flex items-center px-3 rounded-lg bg-[#0E5A26] hover:bg-[#093C19] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
+                    >
+                      ✓ Admin Bank Confirmation
+                    </button>
+                  )}
+                  {deposit.current_state === 'Discrepancy' && discrepancies.length > 0 && (
+                    <button
+                      disabled={actionLoading}
+                      onClick={() => onOpenDiscrepancy(deposit, discrepancies.find((d: any) => d.status === 'open') || discrepancies[0])}
+                      className="h-8 inline-flex items-center px-3 rounded-lg bg-[#E87A2E] hover:bg-[#C6621B] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
+                    >
+                      📝 Admin Resolve Discrepancy &rarr;
+                    </button>
+                  )}
+                  {deposit.current_state === 'Cleared' && releaseRequest && (
+                    <button
+                      disabled={actionLoading}
+                      onClick={handleApproveRelease}
+                      className="h-8 inline-flex items-center px-3 rounded-lg bg-[#0E5A26] hover:bg-[#093C19] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
+                    >
+                      ✍️ Sign Approval &amp; Freeze Quote
+                    </button>
+                  )}
+                </>
               )}
             </div>
           </div>

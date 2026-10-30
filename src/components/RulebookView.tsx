@@ -621,3 +621,4 @@ export default function RulebookView({ currentRole }: RulebookViewProps) {
     </div>
   );
 }
+

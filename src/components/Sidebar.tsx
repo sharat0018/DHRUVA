@@ -19,17 +19,28 @@ interface SidebarProps {
   isSeeding: boolean;
   pendingActionsCount: number;
   totalDepositsCount: number;
+  onExportCSV?: () => void;
   isOpenMobile?: boolean;
   onCloseMobile?: () => void;
 }
 
-export const ROLES: { id: UserRole; label: string; actorName: string; desc: string; icon: string }[] = [
+export const ROLES: {
+  id: UserRole;
+  label: string;
+  actorName: string;
+  desc: string;
+  icon: string;
+  badgeColor: string;
+  roleTheme: string;
+}[] = [
   {
     id: 'INSTITUTION_USER',
     label: 'Technical Institution',
     actorName: 'Registrar, Apex Institute of Technology',
     desc: 'Submits FDR, uploads docs, requests renewal/release',
     icon: '🎓',
+    badgeColor: 'bg-[#107E3E]',
+    roleTheme: 'text-[#107E3E]',
   },
   {
     id: 'REGIONAL_OFFICER',
@@ -37,6 +48,8 @@ export const ROLES: { id: UserRole; label: string; actorName: string; desc: stri
     actorName: 'Sh. P. K. Verma, RO Northern Region',
     desc: 'Reviews submissions, resolves discrepancies, scrutinizes',
     icon: '🏛️',
+    badgeColor: 'bg-[#E87A2E]',
+    roleTheme: 'text-[#E87A2E]',
   },
   {
     id: 'VERIFICATION_OFFICER',
@@ -44,6 +57,8 @@ export const ROLES: { id: UserRole; label: string; actorName: string; desc: stri
     actorName: 'Smt. Anjali Roy, Verification Directorate',
     desc: 'Records bank confirmations & discrepancy findings',
     icon: '🔍',
+    badgeColor: 'bg-[#0E7490]',
+    roleTheme: 'text-[#0E7490]',
   },
   {
     id: 'RELEASE_APPROVER',
@@ -51,6 +66,8 @@ export const ROLES: { id: UserRole; label: string; actorName: string; desc: stri
     actorName: 'Prof. S. N. Bose / Member Secretary',
     desc: 'Reviews clearances, freezes quote, dual approval',
     icon: '✍️',
+    badgeColor: 'bg-[#6B46C1]',
+    roleTheme: 'text-[#6B46C1]',
   },
   {
     id: 'AICTE_ADMINISTRATOR',
@@ -58,6 +75,8 @@ export const ROLES: { id: UserRole; label: string; actorName: string; desc: stri
     actorName: 'Dr. R. K. Sharma, HQ Rules & Policy',
     desc: 'Manages rules, activates versions, sets policies',
     icon: '⚙️',
+    badgeColor: 'bg-[#C53030]',
+    roleTheme: 'text-[#C53030]',
   },
   {
     id: 'AUDITOR',
@@ -65,6 +84,8 @@ export const ROLES: { id: UserRole; label: string; actorName: string; desc: stri
     actorName: 'CAG / Statutory Audit Team',
     desc: 'Read-only access across all records and immutable audit logs',
     icon: '⚖️',
+    badgeColor: 'bg-[#D97706]',
+    roleTheme: 'text-[#D97706]',
   },
 ];
 
@@ -81,6 +102,7 @@ export default function Sidebar({
   isSeeding,
   pendingActionsCount,
   totalDepositsCount,
+  onExportCSV,
   isOpenMobile = false,
   onCloseMobile,
 }: SidebarProps) {
@@ -97,6 +119,92 @@ export default function Sidebar({
   const handleNavClick = (section: PortalSection) => {
     onSelectSection(section);
     if (onCloseMobile) onCloseMobile();
+  };
+
+  // Role-specific primary quick action configuration
+  const renderPrimaryAction = () => {
+    switch (currentUser.role) {
+      case 'INSTITUTION_USER':
+        return (
+          <button
+            onClick={() => {
+              onOpenNewDepositModal();
+              if (onCloseMobile) onCloseMobile();
+            }}
+            className="w-full h-9 px-3 rounded-lg bg-[#E87A2E] hover:bg-[#C6621B] text-white font-bold text-[13px] transition flex items-center justify-center space-x-1.5 shadow-xs"
+          >
+            <span aria-hidden="true">+</span>
+            <span>Submit New FDR</span>
+          </button>
+        );
+      case 'REGIONAL_OFFICER':
+        return (
+          <button
+            onClick={() => {
+              onSelectSection('QUEUE');
+              if (onCloseMobile) onCloseMobile();
+            }}
+            className="w-full h-9 px-3 rounded-lg bg-[#E87A2E] hover:bg-[#C6621B] text-white font-bold text-[13px] transition flex items-center justify-center space-x-1.5 shadow-xs"
+          >
+            <span aria-hidden="true">⚖️</span>
+            <span>Scrutiny Queue</span>
+          </button>
+        );
+      case 'VERIFICATION_OFFICER':
+        return (
+          <button
+            onClick={() => {
+              onSelectSection('QUEUE');
+              if (onCloseMobile) onCloseMobile();
+            }}
+            className="w-full h-9 px-3 rounded-lg bg-[#0E7490] hover:bg-[#085366] text-white font-bold text-[13px] transition flex items-center justify-center space-x-1.5 shadow-xs"
+          >
+            <span aria-hidden="true">🔍</span>
+            <span>Verify Bank FDRs</span>
+          </button>
+        );
+      case 'RELEASE_APPROVER':
+        return (
+          <button
+            onClick={() => {
+              onSelectSection('QUEUE');
+              if (onCloseMobile) onCloseMobile();
+            }}
+            className="w-full h-9 px-3 rounded-lg bg-[#6B46C1] hover:bg-[#553C9A] text-white font-bold text-[13px] transition flex items-center justify-center space-x-1.5 shadow-xs"
+          >
+            <span aria-hidden="true">✍️</span>
+            <span>Dual Approvals (&gt;₹50L)</span>
+          </button>
+        );
+      case 'AICTE_ADMINISTRATOR':
+        return (
+          <button
+            onClick={() => {
+              onSelectSection('RULES');
+              if (onCloseMobile) onCloseMobile();
+            }}
+            className="w-full h-9 px-3 rounded-lg bg-[#C53030] hover:bg-[#9B2C2C] text-white font-bold text-[13px] transition flex items-center justify-center space-x-1.5 shadow-xs"
+          >
+            <span aria-hidden="true">📖</span>
+            <span>Manage APH Rulebook</span>
+          </button>
+        );
+      case 'AUDITOR':
+      default:
+        return (
+          <button
+            onClick={() => {
+              if (onExportCSV) onExportCSV();
+              else onSelectSection('REGISTRY');
+              if (onCloseMobile) onCloseMobile();
+            }}
+            className="w-full h-9 px-3 rounded-lg bg-[#D97706] hover:bg-[#B45309] text-white font-bold text-[13px] transition flex items-center justify-center space-x-1.5 shadow-xs"
+          >
+            <span aria-hidden="true">📥</span>
+            <span>Export Statutory CSV</span>
+          </button>
+        );
+    }
   };
 
   return (
@@ -116,7 +224,7 @@ export default function Sidebar({
           isOpenMobile ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        {/* Top Scrollable Portion for Small Vertical Screens */}
+        {/* Top Portion for Small Vertical Screens */}
         <div className="flex-1 overflow-y-auto min-h-0 flex flex-col justify-start">
           {/* Brand Header */}
           <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between shrink-0">
@@ -188,22 +296,15 @@ export default function Sidebar({
             })}
           </nav>
 
-          {/* Statutory Actions Box */}
+          {/* Statutory Actions Box - Role Adapted */}
           <div className="p-3 mx-3 my-1 rounded-xl bg-white/10 border border-white/15 space-y-2">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[#E87A2E]">
-              Quick Actions
+            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.05em]">
+              <span className="text-[#E87A2E]">Role Actions</span>
+              <span className="text-white/60 text-[10px] normal-case">{currentRoleMeta.label}</span>
             </div>
 
-            <button
-              onClick={() => {
-                onOpenNewDepositModal();
-                if (onCloseMobile) onCloseMobile();
-              }}
-              className="w-full h-9 px-3 rounded-lg bg-[#E87A2E] hover:bg-[#C6621B] text-white font-bold text-[13px] transition flex items-center justify-center space-x-1.5 shadow-xs"
-            >
-              <span aria-hidden="true">+</span>
-              <span>Submit New FDR</span>
-            </button>
+            {/* Dynamic primary role action */}
+            {renderPrimaryAction()}
 
             <div className="grid grid-cols-2 gap-1.5 pt-0.5">
               <button
@@ -229,8 +330,8 @@ export default function Sidebar({
         {/* User Session Profile & Role Switcher: ALWAYS pinned to the bottom of the viewport */}
         <div className="shrink-0 p-3.5 border-t border-white/10 bg-[#16365C] space-y-2.5">
           <div className="flex items-center space-x-2.5 px-0.5">
-            <div className="h-8 w-8 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-[13px] font-bold text-[#E87A2E] shrink-0">
-              {currentUser.name.charAt(0)}
+            <div className={`h-8 w-8 rounded-full ${currentRoleMeta.badgeColor} border border-white/30 flex items-center justify-center text-[13px] font-bold text-white shrink-0 shadow-xs`}>
+              {currentRoleMeta.icon}
             </div>
             <div className="flex-1 min-w-0">
               <div className="text-[13px] font-bold text-white truncate">{currentUser.name}</div>
@@ -242,11 +343,11 @@ export default function Sidebar({
 
           {/* Quick Role Switcher Dropdown */}
           <div className="space-y-1">
-            <label htmlFor="role-select" className="text-[10px] font-semibold uppercase tracking-[0.04em] text-white/80 block px-0.5">
+            <label htmlFor="sidebar-role-select" className="text-[10px] font-semibold uppercase tracking-[0.04em] text-white/80 block px-0.5">
               Statutory Persona:
             </label>
             <select
-              id="role-select"
+              id="sidebar-role-select"
               value={currentUser.role}
               onChange={(e) => onRoleChange(e.target.value as UserRole)}
               className="w-full h-8 rounded-lg bg-white text-[#262626] border border-[#D9E2EC] py-1 px-2 text-[12px] font-semibold focus:outline-none focus:ring-2 focus:ring-[#E87A2E] cursor-pointer"

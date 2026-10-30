@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { DepositState } from '@/lib/types';
+import { DepositState, UserRole } from '@/lib/types';
 import StateBadge from './StateBadge';
 import SourceBadge from './SourceBadge';
 
@@ -35,6 +35,7 @@ interface DepositsTableProps {
   onSelectDeposit: (depositId: string) => void;
   onExportCSV: () => void;
   onResetFilters: () => void;
+  currentRole?: UserRole;
 }
 
 const ALL_STATES: DepositState[] = [
@@ -69,6 +70,7 @@ export default function DepositsTable({
   onSelectDeposit,
   onExportCSV,
   onResetFilters,
+  currentRole,
 }: DepositsTableProps) {
   const hasActiveFilters = Boolean(searchQuery || selectedState || minAmount || maxAmount);
 
@@ -299,7 +301,16 @@ export default function DepositsTable({
 
       {/* Table Footer Summary */}
       <div className="px-6 py-3.5 border-t border-[#D2DFEE] bg-[#EEF3F9]/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[13px] text-[#595959]">
-        <span>Showing {deposits.length} of {totalCount} total registered security deposits</span>
+        <span>
+          Showing {deposits.length} of {totalCount} total registered security deposits{' '}
+          <span className="font-semibold text-[#1F497D]">
+            ({currentRole === 'INSTITUTION_USER'
+              ? 'Apex Institute Scope'
+              : currentRole === 'AUDITOR'
+              ? 'CAG Cross-Institutional Audit Scope'
+              : 'Council-Wide Directorate Scope'})
+          </span>
+        </span>
         <span className="font-medium text-[#1F497D]">Approval Process Handbook Governed</span>
       </div>
     </div>

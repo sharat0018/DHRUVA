@@ -126,3 +126,4 @@
    - Member Secretary confirms final discharge. Deposit transitions to terminal state `Released`.
 6. **Immutable Audit Trail**:
    - Click the **"Timeline"** tab to view the complete chronological sequence from initial submission to final discharge, fully protected by database triggers.
+

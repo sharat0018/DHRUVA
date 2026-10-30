@@ -48,3 +48,4 @@ flowchart TD
 2. **Default to Pending Confirmation**: Any newly created rule draft strictly defaults to `pending_confirmation`.
 3. **Administrative Activation Requirement**: Only an authenticated user holding the `AICTE_ADMINISTRATOR` role can activate a rule version. Activation logs an immutable audit entry recording the administrator's ID and statutory rationale.
 4. **Historical Quote Freezing**: When an institution requests release and a refund quote is calculated, the exact formula components, principal, interest, and deductions are frozen in a persistent JSON snapshot (`quote_snapshot`). Subsequent changes to handbook regulations never alter previously authorized release quotes.
+

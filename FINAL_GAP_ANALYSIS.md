@@ -36,3 +36,4 @@ This document establishes the verified technical inventory and gap resolution ma
 
 1. **Commercial Bank API Gateway**: Real Core Banking System (CBS) integration via SFTP or ISO 20022 APIs requires formal bilateral memoranda of understanding (MoU) with scheduled commercial banks. The prototype uses a transparent, explicitly labeled `MockBankAdapter` for deterministic demonstration.
 2. **Payment Rail Execution**: Final release processing records administrative clearance and statutory quote freezing. Automated RTGS/NEFT payment rail settlement is out-of-scope for the SIH prototype and documented in `INTEGRATION_REGISTER.md`.
+
