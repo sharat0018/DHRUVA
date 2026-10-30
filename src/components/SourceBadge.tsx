@@ -6,72 +6,72 @@ import { SourceTag } from '@/lib/types';
 interface SourceBadgeProps {
   source?: SourceTag | string;
   isSimulated?: boolean;
+  className?: string;
 }
 
-export default function SourceBadge({ source, isSimulated = false }: SourceBadgeProps) {
-  if (!source) {
-    source = 'INSTITUTION_SUBMITTED';
-  }
-
+export default function SourceBadge({
+  source = 'INSTITUTION_SUBMITTED',
+  isSimulated = false,
+  className = '',
+}: SourceBadgeProps) {
   const getBadgeConfig = (tag: string) => {
     switch (tag) {
       case 'INSTITUTION_SUBMITTED':
         return {
-          icon: '🏛️',
-          label: 'Institution Certified',
-          style: 'bg-slate-50 text-slate-700 border-slate-200',
+          bg: 'bg-[#EEF3F9] text-[#1F497D] border-[#D2DFEE]',
+          dot: 'bg-[#1F497D]',
+          label: 'INSTITUTION SUBMITTED',
         };
       case 'BANK_CONFIRMED':
         return {
-          icon: '🏦',
-          label: 'Bank Confirmed',
-          style: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          bg: 'bg-[#EAF7EE] text-[#0E5A26] border-[#B6E2C2]',
+          dot: 'bg-[#107E3E]',
+          label: 'BANK CONFIRMED [SIMULATED]',
         };
       case 'MANUALLY_VERIFIED':
         return {
-          icon: '🔍',
-          label: 'Officer Scrutinized',
-          style: 'bg-teal-50 text-teal-800 border-teal-200',
+          bg: 'bg-[#E6F4F6] text-[#075968] border-[#A8DBE4]',
+          dot: 'bg-[#0E7490]',
+          label: 'MANUALLY VERIFIED',
         };
       case 'OFFICER_ASSERTED':
         return {
-          icon: '✍️',
-          label: 'Officer Attested',
-          style: 'bg-amber-50 text-amber-800 border-amber-200',
+          bg: 'bg-[#FFF8E6] text-[#7A4D05] border-[#F9DC96]',
+          dot: 'bg-[#E87A2E]',
+          label: 'OFFICER ASSERTED',
         };
       case 'SYSTEM_CALCULATED':
         return {
-          icon: '⚙️',
-          label: 'System Calculated',
-          style: 'bg-purple-50 text-purple-800 border-purple-200',
+          bg: 'bg-[#F2EDFD] text-[#472288] border-[#D3C4F8]',
+          dot: 'bg-[#6B46C1]',
+          label: 'SYSTEM CALCULATED',
         };
-      default:
+      default: {
+        const cleanLabel = tag.replace(/_/g, ' ').toUpperCase();
         return {
-          icon: '📄',
-          label: tag,
-          style: 'bg-slate-50 text-slate-700 border-slate-200',
+          bg: 'bg-[#F1F5F9] text-[#475569] border-[#CBD5E1]',
+          dot: 'bg-[#64748B]',
+          label: cleanLabel,
         };
+      }
     }
   };
 
-  const config = getBadgeConfig(source);
+  const config = getBadgeConfig(source || 'INSTITUTION_SUBMITTED');
+
+  // If isSimulated is set but tag was not BANK_CONFIRMED, format accordingly
+  const displayLabel =
+    isSimulated && !config.label.includes('[SIMULATED]')
+      ? `${config.label} [SIMULATED]`
+      : config.label;
 
   return (
-    <span className="inline-flex items-center gap-1">
-      <span
-        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-medium border ${config.style}`}
-      >
-        <span>{config.icon}</span>
-        <span>{config.label}</span>
-      </span>
-      {(isSimulated || source === 'BANK_CONFIRMED') && (
-        <span
-          className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-semibold bg-violet-50 text-violet-700 border border-violet-200"
-          title="Bank API response generated via Simulated Sandbox Adapter"
-        >
-          Mock Adapter
-        </span>
-      )}
+    <span
+      className={`inline-flex items-center h-[24px] px-2 rounded-full text-[12px] font-semibold tracking-wide border select-none shrink-0 ${config.bg} ${className}`}
+      title={`Source Authority: ${displayLabel}`}
+    >
+      <span className={`h-1.5 w-1.5 rounded-full mr-1.5 shrink-0 ${config.dot}`} aria-hidden="true" />
+      <span className="leading-none whitespace-nowrap">{displayLabel}</span>
     </span>
   );
 }

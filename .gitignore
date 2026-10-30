@@ -24,6 +24,7 @@ yarn-error.log*
 
 # Vitest coverage
 coverage/
+*.tsbuildinfo
 
 # OS metadata
 .DS_Store

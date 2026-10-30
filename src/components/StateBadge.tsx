@@ -5,99 +5,100 @@ import { DepositState } from '@/lib/types';
 
 interface StateBadgeProps {
   state: DepositState;
+  className?: string;
 }
 
-export default function StateBadge({ state }: StateBadgeProps) {
+export default function StateBadge({ state, className = '' }: StateBadgeProps) {
   const getBadgeConfig = (s: DepositState) => {
     switch (s) {
       case 'Demanded':
         return {
-          bg: 'bg-amber-50 text-amber-900 border-amber-200/80',
-          dot: 'bg-amber-500',
+          bg: 'bg-[#FFF8E6] text-[#7A4D05] border-[#F9DC96]',
+          dot: 'bg-[#E87A2E]',
           label: 'Demanded',
         };
       case 'Furnished':
         return {
-          bg: 'bg-sky-50 text-sky-900 border-sky-200/80',
-          dot: 'bg-sky-500',
+          bg: 'bg-[#EDF5FD] text-[#124B88] border-[#BBD8F6]',
+          dot: 'bg-[#1F497D]',
           label: 'Furnished',
         };
       case 'Discrepancy':
         return {
-          bg: 'bg-rose-50 text-rose-900 border-rose-300 font-semibold',
-          dot: 'bg-rose-500 animate-pulse',
-          label: 'Discrepancy Flagged',
+          bg: 'bg-[#FDF0F0] text-[#8B1E1E] border-[#F5BEBE] font-semibold',
+          dot: 'bg-[#C53030]',
+          label: 'Discrepancy',
         };
       case 'Verified':
         return {
-          bg: 'bg-teal-50 text-teal-900 border-teal-200/80 font-medium',
-          dot: 'bg-teal-500',
-          label: 'Verified Instrument',
+          bg: 'bg-[#EAF7EE] text-[#0E5A26] border-[#B6E2C2]',
+          dot: 'bg-[#107E3E]',
+          label: 'Verified',
         };
       case 'Active':
         return {
-          bg: 'bg-emerald-50 text-emerald-900 border-emerald-200/80 font-medium',
-          dot: 'bg-emerald-500',
-          label: 'Active Lock-in',
+          bg: 'bg-[#EAF7EE] text-[#0E5A26] border-[#B6E2C2] font-semibold',
+          dot: 'bg-[#107E3E]',
+          label: 'Active',
         };
       case 'Expiring':
         return {
-          bg: 'bg-amber-50 text-amber-950 border-amber-300 font-semibold',
-          dot: 'bg-amber-500 animate-pulse',
-          label: 'Expiring (<60d)',
+          bg: 'bg-[#FFF8E6] text-[#7A4D05] border-[#F9DC96] font-semibold',
+          dot: 'bg-[#E87A2E]',
+          label: 'Expiring',
         };
       case 'Matured':
         return {
-          bg: 'bg-indigo-50 text-indigo-950 border-indigo-200 font-semibold',
-          dot: 'bg-indigo-500',
-          label: 'Matured (Action Due)',
+          bg: 'bg-[#F2EDFD] text-[#472288] border-[#D3C4F8] font-semibold',
+          dot: 'bg-[#6B46C1]',
+          label: 'Matured',
         };
       case 'Renewal pending':
         return {
-          bg: 'bg-yellow-50 text-yellow-900 border-yellow-300 font-medium',
-          dot: 'bg-yellow-500',
+          bg: 'bg-[#FFF8E6] text-[#7A4D05] border-[#F9DC96]',
+          dot: 'bg-[#E87A2E]',
           label: 'Renewal Pending',
         };
       case 'Superseded':
         return {
-          bg: 'bg-slate-100 text-slate-500 border-slate-200',
-          dot: 'bg-slate-400',
-          label: 'Superseded (Replaced)',
+          bg: 'bg-[#F1F5F9] text-[#475569] border-[#CBD5E1]',
+          dot: 'bg-[#64748B]',
+          label: 'Superseded',
         };
       case 'Release requested':
         return {
-          bg: 'bg-purple-50 text-purple-900 border-purple-200/80 font-medium',
-          dot: 'bg-purple-500',
-          label: 'Release In Scrutiny',
+          bg: 'bg-[#F2EDFD] text-[#472288] border-[#D3C4F8]',
+          dot: 'bg-[#6B46C1]',
+          label: 'Release Requested',
         };
       case 'Cleared':
         return {
-          bg: 'bg-cyan-50 text-cyan-900 border-cyan-300 font-semibold',
-          dot: 'bg-cyan-500',
-          label: 'Statutory Cleared',
+          bg: 'bg-[#EAF7EE] text-[#0E5A26] border-[#B6E2C2]',
+          dot: 'bg-[#107E3E]',
+          label: 'Cleared',
         };
       case 'Approved':
         return {
-          bg: 'bg-emerald-100/80 text-emerald-950 border-emerald-300 font-bold',
-          dot: 'bg-emerald-600',
-          label: 'Release Approved',
+          bg: 'bg-[#EAF7EE] text-[#0E5A26] border-[#B6E2C2] font-bold',
+          dot: 'bg-[#107E3E]',
+          label: 'Approved',
         };
       case 'Released':
         return {
-          bg: 'bg-slate-100 text-slate-900 border-slate-300 font-bold',
-          dot: 'bg-slate-700',
-          label: 'Discharged & Released',
+          bg: 'bg-[#F1F5F9] text-[#262626] border-[#94A3B8] font-bold',
+          dot: 'bg-[#262626]',
+          label: 'Released',
         };
       case 'Rejected':
         return {
-          bg: 'bg-red-50 text-red-900 border-red-200 font-bold',
-          dot: 'bg-red-500',
+          bg: 'bg-[#FDF0F0] text-[#8B1E1E] border-[#F5BEBE] font-bold',
+          dot: 'bg-[#C53030]',
           label: 'Rejected',
         };
       default:
         return {
-          bg: 'bg-gray-50 text-gray-800 border-gray-200',
-          dot: 'bg-gray-400',
+          bg: 'bg-[#F1F5F9] text-[#475569] border-[#CBD5E1]',
+          dot: 'bg-[#64748B]',
           label: s,
         };
     }
@@ -107,10 +108,10 @@ export default function StateBadge({ state }: StateBadgeProps) {
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] border tracking-tight ${config.bg}`}
+      className={`inline-flex items-center h-[24px] px-2 rounded-full text-[13px] border tracking-normal select-none shrink-0 ${config.bg} ${className}`}
     >
-      <span className={`h-1.5 w-1.5 rounded-full ${config.dot}`} aria-hidden="true" />
-      <span>{config.label}</span>
+      <span className={`h-1.5 w-1.5 rounded-full mr-1.5 shrink-0 ${config.dot}`} aria-hidden="true" />
+      <span className="leading-none whitespace-nowrap">{config.label}</span>
     </span>
   );
 }

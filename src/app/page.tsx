@@ -41,6 +41,7 @@ export default function HomePage() {
   const [isCheckingAlerts, setIsCheckingAlerts] = useState(false);
   const [isSeeding, setIsSeeding] = useState(false);
   const [bannerMessage, setBannerMessage] = useState<string | null>(null);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   // Check saved session
   useEffect(() => {
@@ -192,7 +193,7 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex font-sans selection:bg-amber-100">
+    <div className="min-h-screen bg-[#EEF3F9] flex font-sans selection:bg-[#E87A2E]/20 text-[#262626]">
       {/* Modern Sidebar Navigation */}
       <Sidebar
         currentSection={currentSection}
@@ -213,23 +214,30 @@ export default function HomePage() {
         isSeeding={isSeeding}
         pendingActionsCount={actionsDue.length}
         totalDepositsCount={totalCount}
+        isOpenMobile={isMobileSidebarOpen}
+        onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
-        <TopHeader user={currentUser} currentSection={currentSection} />
+        <TopHeader
+          user={currentUser}
+          currentSection={currentSection}
+          onToggleSidebar={() => setIsMobileSidebarOpen((prev) => !prev)}
+        />
 
-        <main className="p-6 sm:p-8 space-y-6 max-w-7xl w-full mx-auto">
+        <main className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
           {/* Notification Alert Banner */}
           {bannerMessage && (
-            <div className="rounded-2xl bg-sky-50 border border-sky-200 p-4 text-xs text-sky-900 flex items-center justify-between shadow-2xs">
-              <div className="flex items-center space-x-2.5">
-                <span className="text-base">📢</span>
-                <span className="font-semibold">{bannerMessage}</span>
+            <div className="rounded-xl bg-white border border-[#BBD8F6] p-4 text-[14px] text-[#124B88] flex items-center justify-between shadow-xs">
+              <div className="flex items-center space-x-3">
+                <span className="text-lg" aria-hidden="true">📢</span>
+                <span className="font-medium max-w-[75ch]">{bannerMessage}</span>
               </div>
               <button
                 onClick={() => setBannerMessage(null)}
-                className="text-sky-700 hover:text-sky-900 font-bold text-sm ml-4"
+                className="text-[#124B88] hover:text-[#09233B] font-bold text-base ml-4 p-1"
+                aria-label="Dismiss banner message"
               >
                 &times;
               </button>
@@ -251,21 +259,22 @@ export default function HomePage() {
               />
 
               {/* Quick Preview of Deposits Table */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
+              <div className="space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                   <div>
-                    <h2 className="text-base font-bold text-slate-900 tracking-tight">
+                    <h2 className="text-[18px] sm:text-[20px] font-bold text-[#262626] tracking-tight font-serif">
                       Recent Deposits Registry
                     </h2>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-[14px] text-[#595959] mt-0.5">
                       Live statutory registry records under your role authorization
                     </p>
                   </div>
                   <button
                     onClick={() => setCurrentSection('REGISTRY')}
-                    className="text-xs font-bold text-[#09233B] hover:underline flex items-center gap-1"
+                    className="h-9 px-3.5 rounded-lg border border-[#D2DFEE] text-[13px] font-semibold text-[#1F497D] bg-white hover:bg-[#EEF3F9] transition inline-flex items-center gap-1 self-start sm:self-auto"
                   >
-                    View All {totalCount} Deposits &rarr;
+                    <span>View All {totalCount} Deposits</span>
+                    <span aria-hidden="true">&rarr;</span>
                   </button>
                 </div>
 
@@ -293,10 +302,10 @@ export default function HomePage() {
           {currentSection === 'REGISTRY' && (
             <div className="space-y-4">
               <div>
-                <h2 className="text-lg font-bold text-slate-900 tracking-tight">
+                <h2 className="text-[20px] sm:text-[22px] font-bold text-[#262626] tracking-tight font-serif">
                   Institutional Security Deposit &amp; FDR Registry
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-[14px] text-[#595959] mt-1 max-w-[75ch] leading-relaxed">
                   Complete statutory registry with field-level source tags, multi-criteria filters, and verified document histories.
                 </p>
               </div>
@@ -322,55 +331,55 @@ export default function HomePage() {
 
           {/* SECTION 3: Priority Action Due Queue (QUEUE) */}
           {currentSection === 'QUEUE' && (
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs space-y-5">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+            <div className="rounded-xl border border-[#D2DFEE] bg-white p-6 shadow-xs space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#EEF3F9] pb-4">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h2 className="text-[20px] font-bold text-[#262626] font-serif">
                     Statutory Priority Action Queue for {currentUser.name}
                   </h2>
-                  <p className="text-xs text-slate-500 mt-0.5">
-                    Statutory deadlines, bank confirmations, discrepancy scrutiny, and pending release approvals
+                  <p className="text-[14px] text-[#595959] mt-1 max-w-[75ch]">
+                    Statutory deadlines, bank confirmations, discrepancy scrutiny, and pending release approvals.
                   </p>
                 </div>
-                <span className="rounded-full bg-rose-100 px-3.5 py-1 text-xs font-bold text-rose-800 border border-rose-200">
+                <span className="rounded-full bg-[#FDF0F0] px-3.5 py-1 text-[13px] font-bold text-[#8B1E1E] border border-[#F5BEBE] self-start sm:self-auto shrink-0">
                   {actionsDue.length} Urgent Items
                 </span>
               </div>
 
               {actionsDue.length === 0 ? (
-                <div className="text-center py-16 text-slate-400">
-                  <span className="text-4xl block mb-2">🎉</span>
-                  <p className="text-sm font-bold text-slate-700">Zero Pending Statutory Actions</p>
-                  <p className="text-xs text-slate-400 mt-1">
+                <div className="text-center py-16">
+                  <span className="text-4xl block mb-2" aria-hidden="true">🎉</span>
+                  <p className="text-[16px] font-bold text-[#262626]">Zero Pending Statutory Actions</p>
+                  <p className="text-[14px] text-[#595959] mt-1">
                     All obligations and scrutiny requirements for your role are completely up to date.
                   </p>
                 </div>
               ) : (
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-[#EEF3F9]">
                   {actionsDue.map((item) => (
                     <div
                       key={item.id}
                       onClick={() => setSelectedDepositId(item.depositId)}
-                      className="py-4 px-3 flex items-center justify-between hover:bg-sky-50/50 cursor-pointer rounded-xl transition duration-150"
+                      className="py-4 px-3 flex items-center justify-between hover:bg-[#EEF3F9]/60 cursor-pointer rounded-lg transition duration-150"
                     >
-                      <div className="space-y-1">
+                      <div className="space-y-1.5">
                         <div className="flex items-center space-x-2">
-                          <span className="font-bold text-xs text-slate-900 hover:text-[#09233B]">
+                          <span className="font-mono text-[13px] font-medium text-[#1F497D] bg-[#EEF3F9] px-2.5 py-0.5 rounded border border-[#D2DFEE]">
                             {item.referenceNumber}
                           </span>
                           <StateBadge state={item.currentState} />
                           <span
-                            className={`text-[9px] px-2 py-0.5 rounded-full font-bold ${
+                            className={`text-[12px] px-2 py-0.5 rounded-full font-bold ${
                               item.urgency === 'HIGH'
-                                ? 'bg-rose-100 text-rose-800 border border-rose-200'
-                                : 'bg-slate-100 text-slate-700'
+                                ? 'bg-[#FDF0F0] text-[#8B1E1E] border border-[#F5BEBE]'
+                                : 'bg-[#EEF3F9] text-[#1F497D] border border-[#D2DFEE]'
                             }`}
                           >
                             {item.urgency}
                           </span>
                         </div>
-                        <p className="text-xs font-semibold text-slate-800">{item.actionTitle}</p>
-                        <p className="text-[11px] text-slate-400">{item.institutionName}</p>
+                        <p className="text-[15px] font-semibold text-[#262626]">{item.actionTitle}</p>
+                        <p className="text-[13px] text-[#595959]">{item.institutionName}</p>
                       </div>
 
                       <button
@@ -378,7 +387,7 @@ export default function HomePage() {
                           e.stopPropagation();
                           setSelectedDepositId(item.depositId);
                         }}
-                        className="px-3.5 py-1.5 rounded-xl bg-[#09233B] text-white text-xs font-semibold hover:bg-[#061828] transition shadow-2xs"
+                        className="h-8 px-3.5 rounded-lg bg-[#1F497D] text-white text-[13px] font-semibold hover:bg-[#16365C] transition shadow-xs shrink-0"
                       >
                         Open Scrutiny &rarr;
                       </button>
@@ -391,118 +400,118 @@ export default function HomePage() {
 
           {/* SECTION 4: Interactive 14-State Lifecycle Machine (LIFECYCLE) */}
           {currentSection === 'LIFECYCLE' && (
-            <div className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs space-y-6">
+            <div className="rounded-xl border border-[#D2DFEE] bg-white p-6 shadow-xs space-y-6">
               <div>
-                <h2 className="text-base font-bold text-slate-900">
+                <h2 className="text-[20px] font-bold text-[#262626] font-serif">
                   AICTE Statutory Security Deposit Lifecycle State Machine (14 States &bull; 20 Transitions)
                 </h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  Enforced concurrently in application logic and PostgreSQL database triggers (<span className="text-[#09233B] font-semibold">trg_deposit_state_transition</span>).
+                <p className="text-[14px] text-[#595959] mt-1 max-w-[75ch] leading-relaxed">
+                  Enforced concurrently in application logic and PostgreSQL database triggers (<span className="text-[#1F497D] font-semibold">trg_deposit_state_transition</span>).
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-xs">
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 text-[14px]">
                 {/* Phase 1 */}
-                <div className="p-5 rounded-2xl border border-amber-200 bg-amber-50/40 space-y-3">
-                  <span className="font-bold text-amber-900 uppercase tracking-wider text-[10px]">
+                <div className="p-5 rounded-xl border border-[#F9DC96] bg-[#FFF8E6]/60 space-y-3">
+                  <span className="font-semibold text-[#7A4D05] uppercase tracking-[0.04em] text-[12px]">
                     Phase 1: Ingestion
                   </span>
                   <div className="space-y-2">
-                    <div className="font-bold text-amber-950 flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-amber-500" />
+                    <div className="font-semibold text-[#262626] flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-[#E87A2E]" aria-hidden="true" />
                       Demanded
                     </div>
-                    <p className="text-[11px] text-slate-600 pl-3.5">
+                    <p className="text-[13px] text-[#595959] pl-4 leading-relaxed">
                       Statutory FDR demanded from institute based on APH requirements.
                     </p>
-                    <div className="font-bold text-sky-950 flex items-center gap-1.5 pt-1">
-                      <span className="h-2 w-2 rounded-full bg-sky-500" />
+                    <div className="font-semibold text-[#262626] flex items-center gap-2 pt-1">
+                      <span className="h-2 w-2 rounded-full bg-[#1F497D]" aria-hidden="true" />
                       Furnished
                     </div>
-                    <p className="text-[11px] text-slate-600 pl-3.5">
+                    <p className="text-[13px] text-[#595959] pl-4 leading-relaxed">
                       Instrument receipt uploaded with magic-bytes inspection &amp; SHA-256 hash.
                     </p>
                   </div>
                 </div>
 
                 {/* Phase 2 */}
-                <div className="p-5 rounded-2xl border border-sky-200 bg-sky-50/40 space-y-3">
-                  <span className="font-bold text-sky-900 uppercase tracking-wider text-[10px]">
+                <div className="p-5 rounded-xl border border-[#BBD8F6] bg-[#EDF5FD]/60 space-y-3">
+                  <span className="font-semibold text-[#124B88] uppercase tracking-[0.04em] text-[12px]">
                     Phase 2: Scrutiny
                   </span>
                   <div className="space-y-2">
-                    <div className="font-bold text-rose-950 flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-rose-500" />
+                    <div className="font-semibold text-[#262626] flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-[#8B1E1E]" aria-hidden="true" />
                       Discrepancy
                     </div>
-                    <p className="text-[11px] text-slate-600 pl-3.5">
+                    <p className="text-[13px] text-[#595959] pl-4 leading-relaxed">
                       Mismatch detected. Verification blocked until officer resolves with certified note.
                     </p>
-                    <div className="font-bold text-teal-950 flex items-center gap-1.5 pt-1">
-                      <span className="h-2 w-2 rounded-full bg-teal-500" />
+                    <div className="font-semibold text-[#262626] flex items-center gap-2 pt-1">
+                      <span className="h-2 w-2 rounded-full bg-[#0E7490]" aria-hidden="true" />
                       Verified
                     </div>
-                    <p className="text-[11px] text-slate-600 pl-3.5">
+                    <p className="text-[13px] text-[#595959] pl-4 leading-relaxed">
                       Bank confirmation verified or certified by scrutinizing officer.
                     </p>
                   </div>
                 </div>
 
                 {/* Phase 3 */}
-                <div className="p-5 rounded-2xl border border-emerald-200 bg-emerald-50/40 space-y-3">
-                  <span className="font-bold text-emerald-900 uppercase tracking-wider text-[10px]">
+                <div className="p-5 rounded-xl border border-[#B6E2C2] bg-[#EAF7EE]/60 space-y-3">
+                  <span className="font-semibold text-[#0E5A26] uppercase tracking-[0.04em] text-[12px]">
                     Phase 3: Active Lock-in
                   </span>
                   <div className="space-y-2">
-                    <div className="font-bold text-emerald-950 flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    <div className="font-semibold text-[#262626] flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-[#107E3E]" aria-hidden="true" />
                       Active &rarr; Expiring
                     </div>
-                    <p className="text-[11px] text-slate-600 pl-3.5">
+                    <p className="text-[13px] text-[#595959] pl-4 leading-relaxed">
                       Locked for 10-year statutory tenure. Tiered reminder alerts at 60d, 30d, 7d.
                     </p>
-                    <div className="font-bold text-indigo-950 flex items-center gap-1.5 pt-1">
-                      <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                    <div className="font-semibold text-[#262626] flex items-center gap-2 pt-1">
+                      <span className="h-2 w-2 rounded-full bg-[#6B46C1]" aria-hidden="true" />
                       Matured
                     </div>
-                    <p className="text-[11px] text-slate-600 pl-3.5">
+                    <p className="text-[13px] text-[#595959] pl-4 leading-relaxed">
                       Reached statutory maturity date. Eligible for renewal chain or authorized release.
                     </p>
                   </div>
                 </div>
 
                 {/* Phase 4 */}
-                <div className="p-5 rounded-2xl border border-purple-200 bg-purple-50/40 space-y-3">
-                  <span className="font-bold text-purple-900 uppercase tracking-wider text-[10px]">
+                <div className="p-5 rounded-xl border border-[#D3C4F8] bg-[#F2EDFD]/60 space-y-3">
+                  <span className="font-semibold text-[#472288] uppercase tracking-[0.04em] text-[12px]">
                     Phase 4: Discharge
                   </span>
                   <div className="space-y-2">
-                    <div className="font-bold text-purple-950 flex items-center gap-1.5">
-                      <span className="h-2 w-2 rounded-full bg-purple-500" />
+                    <div className="font-semibold text-[#262626] flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-[#6B46C1]" aria-hidden="true" />
                       Release Requested &rarr; Cleared
                     </div>
-                    <p className="text-[11px] text-slate-600 pl-3.5">
+                    <p className="text-[13px] text-[#595959] pl-4 leading-relaxed">
                       Clearance cells A, B, C verified. Separation of duties strictly enforced.
                     </p>
-                    <div className="font-bold text-slate-900 flex items-center gap-1.5 pt-1">
-                      <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                    <div className="font-semibold text-[#262626] flex items-center gap-2 pt-1">
+                      <span className="h-2 w-2 rounded-full bg-[#107E3E]" aria-hidden="true" />
                       Approved &rarr; Released
                     </div>
-                    <p className="text-[11px] text-slate-600 pl-3.5">
+                    <p className="text-[13px] text-[#595959] pl-4 leading-relaxed">
                       Refund quote frozen permanently. Dual approval required on deposits &gt; &#8377;50L.
                     </p>
                   </div>
                 </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-2">
-                <span className="font-bold text-slate-900">Terminal &amp; Renewal States:</span>
-                <p className="text-slate-600 text-[11px] leading-relaxed">
-                  • <span className="font-bold text-slate-800">Renewal pending</span>: Parent FDR waiting for replacement instrument verification. Alerts halt automatically.
+              <div className="p-4 rounded-lg bg-[#EEF3F9] border border-[#D2DFEE] text-[14px] space-y-2">
+                <span className="font-semibold text-[#262626]">Terminal &amp; Renewal States:</span>
+                <p className="text-[#595959] text-[13px] leading-relaxed max-w-[75ch]">
+                  • <span className="font-semibold text-[#262626]">Renewal pending</span>: Parent FDR waiting for replacement instrument verification. Alerts halt automatically.
                   <br />
-                  • <span className="font-bold text-slate-800">Superseded</span>: Parent FDR replaced by newly verified FDR instrument. Terminal state.
+                  • <span className="font-semibold text-[#262626]">Superseded</span>: Parent FDR replaced by newly verified FDR instrument. Terminal state.
                   <br />
-                  • <span className="font-bold text-slate-800">Released</span>: Deposit obligation legally discharged following clearance &amp; dual approval. Terminal state.
+                  • <span className="font-semibold text-[#262626]">Released</span>: Deposit obligation legally discharged following clearance &amp; dual approval. Terminal state.
                 </p>
               </div>
             </div>

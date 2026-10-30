@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 768" width="1024" height="768">
+  <style>
+    .font-sans { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    .font-serif { font-family: Georgia, 'Times New Roman', serif; }
+    .text-title { font-size: 28px; font-weight: 700; fill: #262626; }
+    .text-section { font-size: 20px; font-weight: 600; fill: #262626; }
+    .text-body { font-size: 15px; font-weight: 400; fill: #262626; }
+    .text-muted { font-size: 13px; font-weight: 400; fill: #595959; }
+    .text-badge { font-size: 12px; font-weight: 600; }
+    .box-dhruva { fill: #ffffff; stroke: #D2DFEE; stroke-width: 1; rx: 12; }
+    .nav-item { font-size: 14px; font-weight: 600; fill: #ffffff; }
+  </style>
+
+  <rect width="1024" height="768" fill="#EEF3F9"/>
+
+  
+  <!-- DHRUVA Refined GovTech Sidebar (Navy #1F497D) -->
+  <rect x="0" y="0" width="256" height="768" fill="#1F497D"/>
+  <rect x="0" y="0" width="256" height="70" fill="#16365C"/>
+  <rect x="20" y="16" width="38" height="38" rx="8" fill="#E87A2E"/>
+  <text x="39" y="40" text-anchor="middle" fill="#fff" class="font-sans" font-size="16" font-weight="bold">ध्रुव</text>
+  <text x="70" y="34" fill="#fff" class="font-serif" font-size="16" font-weight="bold">DHRUVA</text>
+  <text x="70" y="48" fill="#D2DFEE" class="font-sans" font-size="11">AICTE Deposit Portal</text>
+
+  <!-- Sidebar Nav Links -->
+  <g transform="translate(16, 90)">
+    <rect x="0" y="0" width="224" height="44" rx="8" fill="rgba(255,255,255,0.2)"/>
+    <text x="14" y="27" class="nav-item">📊 Executive Dashboard</text>
+    <text x="14" y="67" class="nav-item" fill="#D2DFEE">📋 Deposits Registry</text>
+    <text x="14" y="107" class="nav-item" fill="#D2DFEE">⚡ Priority Queue (6)</text>
+    <text x="14" y="147" class="nav-item" fill="#D2DFEE">🔄 14-State Machine</text>
+    <text x="14" y="187" class="nav-item" fill="#D2DFEE">📖 APH Rulebook</text>
+  </g>
+  
+
+  <!-- Main Content Area -->
+  <g transform="translate(256, 0)">
+    <!-- Top Gov Ribbon -->
+    <rect x="0" y="0" width="768" height="32" fill="#1F497D"/>
+    <text x="24" y="21" fill="#ffffff" class="font-sans" font-size="12" font-weight="600">भारत सरकार | Government of India &bull; AICTE</text>
+    <text x="744" y="21" text-anchor="end" fill="#E87A2E" class="font-sans" font-size="12" font-weight="bold">DHRUVA v1.0 [WCAG AA Pass]</text>
+
+    <!-- Top App Header -->
+    <rect x="0" y="32" width="768" height="64" fill="#ffffff" stroke="#D2DFEE" stroke-width="1"/>
+    
+    <text x="24" y="62" class="font-serif text-title">Executive Overview &amp; Statutory Registry</text>
+    <text x="24" y="82" class="font-sans text-muted">Approval Process Handbook Governed &bull; Viewport: 1024px</text>
+
+    <!-- Metric Cards Grid -->
+    <g transform="translate(24, 116)">
+      
+        <!-- 6 Column for Desktop 1440px / 1024px -->
+        <g>
+          <rect x="0" y="0" width="180" height="96" class="box-dhruva"/>
+          <text x="14" y="24" class="font-sans text-muted" font-size="12" font-weight="600">TOTAL DEPOSITS</text>
+          <text x="14" y="60" class="font-sans text-title" font-size="28">12</text>
+          <text x="14" y="82" class="font-sans text-muted" font-size="12">Demanded: 2</text>
+
+          <rect x="196" y="0" width="180" height="96" class="box-dhruva" fill="#EAF7EE" stroke="#B6E2C2"/>
+          <text x="210" y="24" class="font-sans" fill="#0E5A26" font-size="12" font-weight="600">ACTIVE LOCK-IN</text>
+          <text x="210" y="60" class="font-sans text-title" fill="#0E5A26" font-size="28">5</text>
+          <text x="210" y="82" class="font-sans" fill="#0E5A26" font-size="12">10-Yr Statutory Period</text>
+
+          <rect x="392" y="0" width="180" height="96" class="box-dhruva" fill="#FFF8E6" stroke="#F9DC96"/>
+          <text x="406" y="24" class="font-sans" fill="#7A4D05" font-size="12" font-weight="600">EXPIRING (&lt;60D)</text>
+          <text x="406" y="60" class="font-sans text-title" fill="#7A4D05" font-size="28">2</text>
+          <text x="406" y="82" class="font-sans" fill="#7A4D05" font-size="12">Alerts Active</text>
+
+          <rect x="588" y="0" width="180" height="96" class="box-dhruva" fill="#EDF5FD" stroke="#BBD8F6"/>
+          <text x="602" y="24" class="font-sans" fill="#124B88" font-size="12" font-weight="600">MATURED</text>
+          <text x="602" y="60" class="font-sans text-title" fill="#124B88" font-size="28">2</text>
+          <text x="602" y="82" class="font-sans" fill="#124B88" font-size="12">Eligible Release</text>
+
+          <rect x="784" y="0" width="180" height="96" class="box-dhruva" fill="#FDF0F0" stroke="#F5BEBE"/>
+          <text x="798" y="24" class="font-sans" fill="#8B1E1E" font-size="12" font-weight="600">DISCREPANCIES</text>
+          <text x="798" y="60" class="font-sans text-title" fill="#8B1E1E" font-size="28">1</text>
+          <text x="798" y="82" class="font-sans" fill="#8B1E1E" font-size="12">Action Required</text>
+        </g>
+      
+    </g>
+
+    <!-- Table Container -->
+    <g transform="translate(24, 240)">
+      <rect x="0" y="0" width="720" height="480" class="box-dhruva"/>
+      <rect x="0" y="0" width="720" height="44" fill="#EEF3F9" rx="12"/>
+      <text x="20" y="27" class="font-sans" font-size="13" font-weight="600" fill="#595959">FDR REFERENCE #</text>
+      <text x="200" y="27" class="font-sans" font-size="13" font-weight="600" fill="#595959">INSTITUTION</text>
+      <text x="448" y="27" class="font-sans" font-size="13" font-weight="600" fill="#595959" text-anchor="end">AMOUNT (INR)</text>
+      <text x="698" y="27" class="font-sans" font-size="13" font-weight="600" fill="#595959" text-anchor="end">STATUS</text>
+
+      <!-- Table Row 1 -->
+      <g transform="translate(20, 68)">
+        <rect x="0" y="-16" width="120" height="24" rx="4" fill="#EEF3F9" stroke="#D2DFEE"/>
+        <text x="8" y="1" font-family="monospace" font-size="12" fill="#1F497D">FDR-2025-001</text>
+        <text x="180" y="1" class="font-sans" font-size="14" font-weight="600" fill="#262626">Apex Institute of Tech</text>
+        <text x="428" y="1" class="font-sans" font-size="15" font-weight="600" fill="#262626" text-anchor="end">₹25,00,000.00</text>
+        <rect x="598" y="-16" width="84" height="24" rx="12" fill="#EDF5FD" stroke="#BBD8F6"/>
+        <circle cx="608" cy="-4" r="3" fill="#1F497D"/>
+        <text x="618" y="1" class="font-sans text-badge" fill="#124B88">Furnished</text>
+      </g>
+
+      <!-- Table Row 2 -->
+      <g transform="translate(20, 116)">
+        <rect x="0" y="-16" width="120" height="24" rx="4" fill="#EEF3F9" stroke="#D2DFEE"/>
+        <text x="8" y="1" font-family="monospace" font-size="12" fill="#1F497D">FDR-2025-002</text>
+        <text x="180" y="1" class="font-sans" font-size="14" font-weight="600" fill="#262626">National College of Engg</text>
+        <text x="428" y="1" class="font-sans" font-size="15" font-weight="600" fill="#262626" text-anchor="end">₹50,00,000.00</text>
+        <rect x="598" y="-16" width="96" height="24" rx="12" fill="#FDF0F0" stroke="#F5BEBE"/>
+        <circle cx="608" cy="-4" r="3" fill="#8B1E1E"/>
+        <text x="618" y="1" class="font-sans text-badge" fill="#8B1E1E">Discrepancy</text>
+      </g>
+    </g>
+  </g>
+</svg>

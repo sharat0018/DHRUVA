@@ -55,69 +55,74 @@ export default function ResolveDiscrepancyModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="relative w-full max-w-lg rounded-xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#262626]/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="relative w-full max-w-lg rounded-xl bg-white shadow-2xl border border-[#D2DFEE] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#D2DFEE] bg-[#EEF3F9]/60 flex items-center justify-between">
           <div>
-            <h3 className="text-base font-bold text-slate-900">Resolve Scrutiny Discrepancy</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Deposit Reference: <span className="font-bold text-slate-800">{deposit.reference_number}</span>
+            <h3 className="text-[18px] font-bold text-[#262626] font-serif">Resolve Scrutiny Discrepancy</h3>
+            <p className="text-[13px] text-[#595959] mt-0.5">
+              Deposit Reference: <span className="font-semibold text-[#1F497D]">{deposit.reference_number}</span>
             </p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-lg font-bold">
+          <button
+            onClick={onClose}
+            className="text-[#595959] hover:text-[#262626] text-xl font-bold min-h-[44px] min-w-[44px] flex items-center justify-center"
+            aria-label="Close modal"
+          >
             &times;
           </button>
         </div>
 
         {error && (
-          <div className="p-3 bg-red-50 border-b border-red-200 text-xs text-red-800">
-            {error}
+          <div className="p-3 bg-[#FDF0F0] border-b border-[#F5BEBE] text-[13px] text-[#8B1E1E]">
+            • {error}
           </div>
         )}
 
-        <form onSubmit={handleResolve} className="p-6 space-y-4 text-xs">
-          <div className="p-3.5 bg-rose-50/70 border border-rose-200 rounded-xl text-rose-900 space-y-1.5">
-            <div className="font-bold text-rose-950">
+        <form onSubmit={handleResolve} className="p-6 space-y-4 text-[14px]">
+          <div className="p-4 bg-[#FDF0F0] border border-[#F5BEBE] rounded-lg text-[#8B1E1E] space-y-1.5">
+            <div className="font-bold text-[14px]">
               Mismatched Parameter: {discrepancy.field_name.replace(/_/g, ' ').toUpperCase()}
             </div>
-            <div className="text-xs text-slate-700">
-              Submitted by Institution: <span className="font-semibold text-slate-900">{discrepancy.submitted_value}</span>
+            <div className="text-[13px] text-[#262626]">
+              Submitted by Institution: <span className="font-semibold">{discrepancy.submitted_value}</span>
             </div>
-            <div className="text-xs text-rose-900">
+            <div className="text-[13px] text-[#8B1E1E]">
               Confirmed by Bank: <span className="font-bold">{discrepancy.confirmed_value}</span>
             </div>
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">
+            <label htmlFor="resolution-note" className="block text-[13px] font-semibold text-[#262626] mb-1.5">
               Officer Resolution &amp; Scrutiny Explanation *
             </label>
             <textarea
+              id="resolution-note"
               required
               rows={3}
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="e.g. Bank confirmation certificate reviewed. Institution furnished updated endorsement slip confirming discrepancy rectified."
-              className="w-full rounded border border-slate-300 p-2 text-xs text-slate-800"
+              className="w-full rounded-lg border border-[#D9E2EC] p-3 text-[14px] text-[#262626] outline-none focus:border-[#1F497D] focus:ring-2 focus:ring-[#1F497D]/20 transition"
             />
           </div>
 
-          <div className="rounded bg-sky-50 p-2 text-[11px] text-sky-800">
-            &check; Once resolved, the deposit returns from <span className="font-bold">Discrepancy</span> to <span className="font-bold">Furnished</span> for final verification.
+          <div className="rounded-lg bg-[#EAF7EE] p-3 text-[13px] text-[#0E5A26] border border-[#B6E2C2]">
+            ✓ Once resolved, the deposit returns from <span className="font-semibold">Discrepancy</span> to <span className="font-semibold">Furnished</span> for final verification sign-off.
           </div>
 
-          <div className="flex justify-end space-x-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end space-x-3 pt-3 border-t border-[#EEF3F9]">
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 font-semibold"
+              className="h-9 px-4 rounded-lg border border-[#D9E2EC] text-[#262626] bg-white hover:bg-[#EEF3F9] font-semibold text-[13px] transition"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-1.5 rounded bg-amber-600 text-white font-semibold hover:bg-amber-700 disabled:opacity-50 shadow-xs"
+              className="h-9 px-4 rounded-lg bg-[#E87A2E] text-white font-semibold text-[13px] hover:bg-[#C6621B] disabled:opacity-50 transition shadow-xs"
             >
               {loading ? 'Resolving...' : 'Confirm Resolution'}
             </button>
@@ -127,4 +132,3 @@ export default function ResolveDiscrepancyModal({
     </div>
   );
 }
-

@@ -108,9 +108,9 @@ export default function DepositDetailModal({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          method: 'manual_review',
+          method: 'manual',
+          notes: 'Officer verified instrument against branch confirmation certificate.',
           officerId: currentUser?.id,
-          notes: 'Scrutiny verified against physically certified bank FDR receipt.',
         }),
       });
       const json = await res.json();
@@ -133,12 +133,12 @@ export default function DepositDetailModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           method: 'bank_confirmation',
-          mockScenario: 'MISMATCH',
+          mockScenario: 'DISCREPANCY_AMOUNT',
           officerId: currentUser?.id,
         }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error || 'Discrepancy trigger failed');
+      if (!res.ok) throw new Error(json.error || 'Flagging discrepancy failed');
       await loadDetail();
       onRefresh();
     } catch (err: any) {
@@ -152,12 +152,12 @@ export default function DepositDetailModal({
     setActionLoading(true);
     setActionError(null);
     try {
-      const res = await fetch(`/api/deposits/${depositId}/release`, {
+      const res = await fetch(`/api/deposits/${depositId}/release-request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          requestedByUserId: currentUser?.id,
-          attachSampleNoc: true, // ensure NOC attached for demo flow
+          reason: 'FDR completed full 10-year statutory lock-in period. Institution requests refund.',
+          requestedBy: currentUser?.id,
         }),
       });
       const json = await res.json();
@@ -182,8 +182,8 @@ export default function DepositDetailModal({
         body: JSON.stringify({
           cellName,
           status: 'CLEARED',
-          decidedByUserId: currentUser?.id,
-          note: `Affirmative clearance recorded for ${cellName} following statutory scrutiny.`,
+          clearedBy: currentUser?.id,
+          comments: `Statutory clearance confirmed for ${cellName}.`,
         }),
       });
       const json = await res.json();
@@ -255,24 +255,24 @@ export default function DepositDetailModal({
     : [];
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="relative w-full max-w-4xl rounded-xl bg-white shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#262626]/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="relative w-full max-w-4xl rounded-xl bg-white shadow-2xl border border-[#D2DFEE] overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-[#D2DFEE] bg-[#EEF3F9]/60 flex items-center justify-between">
           <div>
             <div className="flex items-center space-x-3">
-              <h2 className="text-base font-bold text-slate-900">
+              <h2 className="text-[20px] font-bold text-[#262626] font-serif">
                 {deposit ? deposit.reference_number : 'Loading Deposit...'}
               </h2>
               {deposit && <StateBadge state={deposit.current_state} />}
               {deposit?.is_synthetic && (
-                <span className="text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded font-mono">
+                <span className="text-[12px] bg-[#EEF3F9] text-[#1F497D] px-2 py-0.5 rounded font-mono border border-[#D2DFEE]">
                   SYNTHETIC DEMO
                 </span>
               )}
             </div>
             {deposit && (
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-[13px] text-[#595959] mt-0.5">
                 {deposit.institution_name} ({deposit.institution_code}) &bull; Region: {deposit.region}
               </p>
             )}
@@ -280,7 +280,8 @@ export default function DepositDetailModal({
 
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 rounded-lg p-1 text-lg font-bold"
+            className="text-[#595959] hover:text-[#262626] rounded-lg p-1.5 text-xl font-bold min-h-[44px] min-w-[44px] flex items-center justify-center"
+            aria-label="Close modal"
           >
             &times;
           </button>
@@ -288,20 +289,24 @@ export default function DepositDetailModal({
 
         {/* Action Error Banner */}
         {actionError && (
-          <div className="px-6 py-2.5 bg-red-50 border-b border-red-200 text-xs text-red-800 flex items-center justify-between">
-            <span>&bull; {actionError}</span>
-            <button onClick={() => setActionError(null)} className="font-bold ml-2">
-              Dismiss
+          <div className="px-6 py-3 bg-[#FDF0F0] border-b border-[#F5BEBE] text-[13px] text-[#8B1E1E] flex items-center justify-between">
+            <span className="font-medium">• {actionError}</span>
+            <button
+              onClick={() => setActionError(null)}
+              className="font-bold ml-2 text-base"
+              aria-label="Dismiss error"
+            >
+              &times;
             </button>
           </div>
         )}
 
-        {/* Dynamic Statutory Action Toolbar */}
+        {/* Dynamic Statutory Action Toolbar - Row with Equal Height Buttons */}
         {deposit && (
-          <div className="px-6 py-3.5 bg-sky-50/70 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2.5">
-            <div className="text-xs text-sky-950 font-medium flex items-center gap-1.5">
-              <span className="text-slate-500">Statutory Actions for</span>
-              <span className="font-bold bg-white px-2 py-0.5 rounded-md border border-sky-200">
+          <div className="px-6 py-3 bg-[#EEF3F9] border-b border-[#D2DFEE] flex flex-wrap items-center justify-between gap-3">
+            <div className="text-[13px] text-[#262626] font-medium flex items-center gap-2">
+              <span className="text-[#595959]">Statutory Actions for</span>
+              <span className="font-bold bg-white px-2.5 py-0.5 rounded border border-[#D2DFEE]">
                 {deposit.current_state}
               </span>
             </div>
@@ -313,23 +318,23 @@ export default function DepositDetailModal({
                   <button
                     disabled={actionLoading}
                     onClick={handleVerifyBankConfirmation}
-                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
+                    className="h-8 inline-flex items-center px-3 rounded-lg bg-[#0E5A26] hover:bg-[#093C19] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
                   >
                     ✓ Bank Confirmation (Simulated)
                   </button>
                   <button
                     disabled={actionLoading}
                     onClick={handleVerifyManual}
-                    className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
+                    className="h-8 inline-flex items-center px-3 rounded-lg bg-[#075968] hover:bg-[#053D47] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
                   >
                     🔍 Officer Scrutiny Sign-Off
                   </button>
                   <button
                     disabled={actionLoading}
                     onClick={handleFlagDiscrepancy}
-                    className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
+                    className="h-8 inline-flex items-center px-3 rounded-lg bg-[#8B1E1E] hover:bg-[#5D1414] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
                   >
-                    ⚠️ Flag Discrepancy (Mismatch)
+                    ⚠️ Flag Discrepancy
                   </button>
                 </>
               )}
@@ -339,7 +344,7 @@ export default function DepositDetailModal({
                 <button
                   disabled={actionLoading}
                   onClick={() => onOpenDiscrepancy(deposit, discrepancies.find((d: any) => d.status === 'open') || discrepancies[0])}
-                  className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
+                  className="h-8 inline-flex items-center px-3 rounded-lg bg-[#E87A2E] hover:bg-[#C6621B] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
                 >
                   📝 Resolve Discrepancy with Scrutiny Note &rarr;
                 </button>
@@ -350,7 +355,7 @@ export default function DepositDetailModal({
                 <button
                   disabled={actionLoading}
                   onClick={() => onOpenRenewal(deposit)}
-                  className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
+                  className="h-8 inline-flex items-center px-3 rounded-lg bg-[#1F497D] hover:bg-[#16365C] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
                 >
                   🔄 Initiate FDR Renewal Chain
                 </button>
@@ -361,7 +366,7 @@ export default function DepositDetailModal({
                 <button
                   disabled={actionLoading}
                   onClick={handleRequestRelease}
-                  className="px-3 py-1.5 bg-[#09233B] hover:bg-[#061828] text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
+                  className="h-8 inline-flex items-center px-3 rounded-lg bg-[#1F497D] hover:bg-[#16365C] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
                 >
                   📋 Request Statutory Release
                 </button>
@@ -369,17 +374,17 @@ export default function DepositDetailModal({
 
               {/* Actions in Release requested (Clearances) */}
               {deposit.current_state === 'Release requested' && releaseRequest && (
-                <div className="flex items-center space-x-1.5">
-                  <span className="text-[11px] text-slate-700 font-bold mr-1">Statutory Clearances:</span>
+                <div className="flex items-center space-x-2">
+                  <span className="text-[12px] text-[#262626] font-semibold mr-1">Statutory Clearances:</span>
                   {(releaseRequest.clearances || []).map((clr: any) => (
                     <button
                       key={clr.id}
                       disabled={actionLoading || clr.status === 'CLEARED'}
                       onClick={() => handleClearCell(clr.cell_name)}
-                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
+                      className={`h-8 px-2.5 rounded-lg text-[12px] font-semibold border transition ${
                         clr.status === 'CLEARED'
-                          ? 'bg-emerald-100 text-emerald-800 border-emerald-300 cursor-default'
-                          : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'
+                          ? 'bg-[#EAF7EE] text-[#0E5A26] border-[#B6E2C2] cursor-default'
+                          : 'bg-white text-[#262626] border-[#D9E2EC] hover:bg-[#EEF3F9]'
                       }`}
                     >
                       {clr.cell_name}: {clr.status}
@@ -393,7 +398,7 @@ export default function DepositDetailModal({
                 <button
                   disabled={actionLoading}
                   onClick={handleApproveRelease}
-                  className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
+                  className="h-8 inline-flex items-center px-3 rounded-lg bg-[#0E5A26] hover:bg-[#093C19] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
                 >
                   ✍️ Sign Official Approval &amp; Freeze Quote
                 </button>
@@ -404,7 +409,7 @@ export default function DepositDetailModal({
                 <button
                   disabled={actionLoading}
                   onClick={handleCompleteRelease}
-                  className="px-3 py-1 bg-slate-800 hover:bg-black text-white rounded text-xs font-semibold shadow-xs disabled:opacity-50"
+                  className="h-8 inline-flex items-center px-3 rounded-lg bg-[#1F497D] hover:bg-[#16365C] text-white text-[13px] font-semibold transition disabled:opacity-50 shadow-xs"
                 >
                   Complete Discharge &amp; Release
                 </button>
@@ -414,27 +419,27 @@ export default function DepositDetailModal({
         )}
 
         {/* Tab Navigation */}
-        <div className="px-6 border-b border-slate-200 flex space-x-6 text-xs font-semibold text-slate-600">
+        <div className="px-6 border-b border-[#D2DFEE] flex space-x-6 text-[14px] font-semibold text-[#595959]">
           <button
             onClick={() => setActiveTab('DETAILS')}
-            className={`py-3 border-b-2 ${
-              activeTab === 'DETAILS' ? 'border-[#0B3B60] text-[#0B3B60]' : 'border-transparent hover:text-slate-900'
+            className={`py-3.5 border-b-2 transition ${
+              activeTab === 'DETAILS' ? 'border-[#1F497D] text-[#1F497D]' : 'border-transparent hover:text-[#262626]'
             }`}
           >
             Instrument &amp; Provenance
           </button>
           <button
             onClick={() => setActiveTab('DOCUMENTS')}
-            className={`py-3 border-b-2 flex items-center space-x-1 ${
-              activeTab === 'DOCUMENTS' ? 'border-[#0B3B60] text-[#0B3B60]' : 'border-transparent hover:text-slate-900'
+            className={`py-3.5 border-b-2 flex items-center space-x-1.5 transition ${
+              activeTab === 'DOCUMENTS' ? 'border-[#1F497D] text-[#1F497D]' : 'border-transparent hover:text-[#262626]'
             }`}
           >
             <span>Documents ({documents.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('TIMELINE')}
-            className={`py-3 border-b-2 flex items-center space-x-1 ${
-              activeTab === 'TIMELINE' ? 'border-[#0B3B60] text-[#0B3B60]' : 'border-transparent hover:text-slate-900'
+            className={`py-3.5 border-b-2 flex items-center space-x-1.5 transition ${
+              activeTab === 'TIMELINE' ? 'border-[#1F497D] text-[#1F497D]' : 'border-transparent hover:text-[#262626]'
             }`}
           >
             <span>Audit Trail ({timeline.length})</span>
@@ -442,8 +447,8 @@ export default function DepositDetailModal({
           {releaseRequest && (
             <button
               onClick={() => setActiveTab('QUOTE')}
-              className={`py-3 border-b-2 ${
-                activeTab === 'QUOTE' ? 'border-[#0B3B60] text-[#0B3B60]' : 'border-transparent hover:text-slate-900'
+              className={`py-3.5 border-b-2 transition ${
+                activeTab === 'QUOTE' ? 'border-[#1F497D] text-[#1F497D]' : 'border-transparent hover:text-[#262626]'
               }`}
             >
               Refund Quote Snapshot
@@ -454,58 +459,58 @@ export default function DepositDetailModal({
         {/* Body Content */}
         <div className="p-6 overflow-y-auto flex-1">
           {loading ? (
-            <div className="text-center py-12 text-slate-400">Loading statutory deposit record...</div>
+            <div className="text-center py-16 text-[#595959] text-[14px]">Loading statutory deposit record...</div>
           ) : !deposit ? (
-            <div className="text-center py-12 text-slate-400">Deposit not found.</div>
+            <div className="text-center py-16 text-[#595959] text-[14px]">Deposit record not found.</div>
           ) : (
             <>
               {/* TAB 1: Instrument & Provenance */}
               {activeTab === 'DETAILS' && (
                 <div className="space-y-6">
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-5 bg-[#EEF3F9]/60 p-5 rounded-xl border border-[#D2DFEE]">
                     <div>
-                      <span className="text-[11px] font-semibold text-slate-400 uppercase">Instrument Type</span>
-                      <p className="text-xs font-bold text-slate-900 mt-0.5">{deposit.deposit_type}</p>
+                      <span className="text-[13px] font-semibold text-[#595959] uppercase tracking-[0.04em]">Instrument Type</span>
+                      <p className="text-[15px] font-bold text-[#262626] mt-1">{deposit.deposit_type}</p>
                     </div>
                     <div>
-                      <span className="text-[11px] font-semibold text-slate-400 uppercase">Principal Amount</span>
-                      <div className="mt-0.5 flex items-center space-x-2">
-                        <span className="text-sm font-bold text-slate-900">
-                          &#8377;{Number(deposit.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      <span className="text-[13px] font-semibold text-[#595959] uppercase tracking-[0.04em]">Principal Amount</span>
+                      <div className="mt-1 flex items-center space-x-2">
+                        <span className="text-[16px] font-bold text-[#262626] tabular-nums">
+                          ₹{Number(deposit.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                         </span>
                         <SourceBadge source={deposit.metadata?.verification_source} />
                       </div>
                     </div>
                     <div>
-                      <span className="text-[11px] font-semibold text-slate-400 uppercase">Bank Name</span>
-                      <p className="text-xs font-semibold text-slate-900 mt-0.5">{deposit.bank_name}</p>
+                      <span className="text-[13px] font-semibold text-[#595959] uppercase tracking-[0.04em]">Bank Name</span>
+                      <p className="text-[15px] font-semibold text-[#262626] mt-1">{deposit.bank_name}</p>
                     </div>
                     <div>
-                      <span className="text-[11px] font-semibold text-slate-400 uppercase">Branch</span>
-                      <p className="text-xs text-slate-800 mt-0.5">{deposit.branch}</p>
+                      <span className="text-[13px] font-semibold text-[#595959] uppercase tracking-[0.04em]">Branch</span>
+                      <p className="text-[14px] text-[#262626] mt-1">{deposit.branch}</p>
                     </div>
                     <div>
-                      <span className="text-[11px] font-semibold text-slate-400 uppercase">Issue Date</span>
-                      <p className="text-xs text-slate-800 mt-0.5">
+                      <span className="text-[13px] font-semibold text-[#595959] uppercase tracking-[0.04em]">Issue Date</span>
+                      <p className="text-[14px] text-[#262626] mt-1 tabular-nums">
                         {new Date(deposit.issue_date).toLocaleDateString('en-IN')}
                       </p>
                     </div>
                     <div>
-                      <span className="text-[11px] font-semibold text-slate-400 uppercase">Maturity Date</span>
-                      <p className="text-xs font-bold text-slate-900 mt-0.5">
+                      <span className="text-[13px] font-semibold text-[#595959] uppercase tracking-[0.04em]">Maturity Date</span>
+                      <p className="text-[14px] font-bold text-[#262626] mt-1 tabular-nums">
                         {new Date(deposit.maturity_date).toLocaleDateString('en-IN')}
                       </p>
                     </div>
                     <div>
-                      <span className="text-[11px] font-semibold text-slate-400 uppercase">Lock-In End Date</span>
-                      <p className="text-xs text-slate-800 mt-0.5">
+                      <span className="text-[13px] font-semibold text-[#595959] uppercase tracking-[0.04em]">Lock-In End Date</span>
+                      <p className="text-[14px] text-[#262626] mt-1 tabular-nums">
                         {new Date(deposit.lock_in_end_date).toLocaleDateString('en-IN')}
                       </p>
                     </div>
                     {deposit.parent_deposit_id && (
                       <div className="col-span-2">
-                        <span className="text-[11px] font-semibold text-slate-400 uppercase">Parent Replacement Link</span>
-                        <p className="text-xs text-indigo-900 font-bold mt-0.5">
+                        <span className="text-[13px] font-semibold text-[#595959] uppercase tracking-[0.04em]">Parent Replacement Link</span>
+                        <p className="text-[14px] text-[#1F497D] font-bold mt-1">
                           Linked Replacement for Parent Deposit: {deposit.parent_deposit_id}
                         </p>
                       </div>
@@ -514,29 +519,29 @@ export default function DepositDetailModal({
 
                   {/* Discrepancies if any */}
                   {discrepancies.length > 0 && (
-                    <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-4">
-                      <h4 className="text-xs font-bold text-rose-900 uppercase tracking-wider mb-2">
+                    <div className="rounded-xl border border-[#F5BEBE] bg-[#FDF0F0] p-5">
+                      <h4 className="text-[14px] font-bold text-[#8B1E1E] uppercase tracking-wider mb-3">
                         Discrepancy Scrutiny Findings
                       </h4>
-                      <div className="space-y-2">
+                      <div className="space-y-3">
                         {discrepancies.map((d: any) => (
-                          <div key={d.id} className="text-xs bg-white p-3.5 rounded-lg border border-rose-200 space-y-1.5">
+                          <div key={d.id} className="text-[14px] bg-white p-4 rounded-lg border border-[#F5BEBE] space-y-2">
                             <div className="flex items-center justify-between">
-                              <span className="font-semibold text-slate-900">
-                                Discrepancy on Parameter: <span className="font-bold text-rose-800 capitalize">{d.field_name.replace(/_/g, ' ')}</span>
+                              <span className="font-semibold text-[#262626]">
+                                Discrepancy Parameter: <span className="font-bold text-[#8B1E1E] capitalize">{d.field_name.replace(/_/g, ' ')}</span>
                               </span>
-                              <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                                d.status === 'resolved' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
+                              <span className={`px-2.5 py-0.5 rounded-full text-[12px] font-bold ${
+                                d.status === 'resolved' ? 'bg-[#EAF7EE] text-[#0E5A26] border border-[#B6E2C2]' : 'bg-[#FDF0F0] text-[#8B1E1E] border border-[#F5BEBE]'
                               }`}>
                                 {d.status === 'resolved' ? 'Resolved' : 'Pending Resolution'}
                               </span>
                             </div>
-                            <p className="text-slate-700 text-xs">
-                              Submitted by Institution: <span className="font-semibold text-slate-900">{d.submitted_value}</span> &bull; Confirmed by Bank: <span className="font-bold text-rose-700">{d.confirmed_value}</span>
+                            <p className="text-[#595959] text-[14px]">
+                              Submitted by Institution: <span className="font-semibold text-[#262626]">{d.submitted_value}</span> &bull; Confirmed by Bank: <span className="font-bold text-[#8B1E1E]">{d.confirmed_value}</span>
                             </p>
                             {d.resolution_note && (
-                              <p className="text-emerald-900 text-xs bg-emerald-50 p-2 rounded-md mt-1 border border-emerald-200">
-                                &check; Officer Resolution Note: {d.resolution_note}
+                              <p className="text-[#0E5A26] text-[13px] bg-[#EAF7EE] p-2.5 rounded-md mt-1 border border-[#B6E2C2]">
+                                ✓ Officer Resolution Note: {d.resolution_note}
                               </p>
                             )}
                           </div>
@@ -550,34 +555,34 @@ export default function DepositDetailModal({
               {/* TAB 2: Documents & Cryptographic Integrity */}
               {activeTab === 'DOCUMENTS' && (
                 <div className="space-y-4">
-                  <p className="text-xs text-slate-500">
+                  <p className="text-[14px] text-[#595959] max-w-[75ch]">
                     Uploaded instruments are verified with magic-bytes detection and cryptographic SHA-256 digests.
                   </p>
-                  <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                  <div className="divide-y divide-[#EEF3F9] border border-[#D2DFEE] rounded-xl overflow-hidden">
                     {documents.length === 0 ? (
-                      <div className="p-8 text-center text-xs text-slate-400">
+                      <div className="p-8 text-center text-[14px] text-[#595959]">
                         No documents attached to this deposit.
                       </div>
                     ) : (
                       documents.map((doc: any) => (
-                        <div key={doc.id} className="p-4 flex items-center justify-between hover:bg-slate-50 text-xs">
+                        <div key={doc.id} className="p-4 flex items-center justify-between hover:bg-[#EEF3F9]/60 text-[14px]">
                           <div className="space-y-1">
                             <div className="flex items-center space-x-2">
-                              <span className="font-bold text-slate-800">{doc.file_name}</span>
-                              <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-sky-800">
+                              <span className="font-semibold text-[#262626]">{doc.file_name}</span>
+                              <span className="rounded-full bg-[#EEF3F9] px-2.5 py-0.5 text-[12px] font-semibold text-[#1F497D] border border-[#D2DFEE]">
                                 {doc.document_type}
                               </span>
                             </div>
-                            <div className="text-[11px] text-slate-500 truncate max-w-md">
-                              SHA-256 Digest: {doc.sha256_hash}
+                            <div className="text-[13px] font-mono text-[#595959] truncate max-w-md">
+                              SHA-256: {doc.sha256_hash}
                             </div>
-                            <p className="text-[11px] text-slate-500">
+                            <p className="text-[13px] text-[#595959]">
                               Uploaded: {new Date(doc.uploaded_at).toLocaleString('en-IN')} &bull; Size: {doc.file_size} bytes
                             </p>
                           </div>
                           <div className="text-right">
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
-                              <span>🛡️</span>
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[12px] font-bold bg-[#EAF7EE] text-[#0E5A26] border border-[#B6E2C2]">
+                              <span aria-hidden="true">🛡️</span>
                               <span>Digest Verified</span>
                             </span>
                           </div>
@@ -591,28 +596,28 @@ export default function DepositDetailModal({
               {/* TAB 3: Complete Audit Timeline */}
               {activeTab === 'TIMELINE' && (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                    <p className="text-xs text-slate-500">
+                  <div className="flex items-center justify-between pb-2 border-b border-[#EEF3F9]">
+                    <p className="text-[14px] text-[#595959]">
                       Append-only, immutable PostgreSQL audit sequence for this deposit.
                     </p>
-                    <span className="text-[10px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded-full font-bold">
+                    <span className="text-[12px] bg-[#EEF3F9] text-[#1F497D] px-2.5 py-0.5 rounded-full font-semibold border border-[#D2DFEE]">
                       Immutable Audit Log
                     </span>
                   </div>
 
                   {timeline.length === 0 ? (
-                    <div className="text-center py-8 text-xs text-slate-400">
+                    <div className="text-center py-10 text-[14px] text-[#595959]">
                       No audit events recorded for this instrument yet.
                     </div>
                   ) : (
-                    <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+                    <div className="relative pl-6 space-y-5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-[#D2DFEE]">
                       {timeline.map((entry: any) => (
                         <div key={entry.id || Math.random()} className="relative group">
-                          <div className="absolute -left-[23px] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-[#09233B]"></div>
-                          <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-200 space-y-1.5 text-xs">
+                          <div className="absolute -left-[23px] top-1.5 h-3 w-3 rounded-full border-2 border-white bg-[#1F497D]" aria-hidden="true"></div>
+                          <div className="bg-[#EEF3F9]/60 rounded-xl p-4 border border-[#D2DFEE] space-y-1.5 text-[14px]">
                             <div className="flex items-center justify-between">
-                              <span className="font-bold text-slate-900">{formatAuditAction(entry.action)}</span>
-                              <span className="text-[10px] text-slate-400">
+                              <span className="font-semibold text-[#262626]">{formatAuditAction(entry.action)}</span>
+                              <span className="text-[12px] text-[#595959] tabular-nums">
                                 {new Date(entry.timestamp || entry.created_at || Date.now()).toLocaleString('en-IN', {
                                   day: '2-digit',
                                   month: 'short',
@@ -623,13 +628,13 @@ export default function DepositDetailModal({
                               </span>
                             </div>
                             {entry.reason && (
-                              <p className="text-slate-700 text-xs">{entry.reason}</p>
+                              <p className="text-[#262626] text-[13px]">{entry.reason}</p>
                             )}
-                            <div className="text-[11px] text-slate-500 pt-1 flex items-center gap-1.5">
-                              <span className="text-slate-400">Authorized Officer:</span>
-                              <span className="font-semibold text-slate-800">{entry.actorName || entry.actor_name || 'System'}</span>
-                              <span className="text-slate-400">•</span>
-                              <span className="text-slate-500 capitalize">{(entry.actorRole || entry.actor_role || 'Automated').toLowerCase().replace(/_/g, ' ')}</span>
+                            <div className="text-[13px] text-[#595959] pt-1 flex items-center gap-2">
+                              <span>Authorized Officer:</span>
+                              <span className="font-semibold text-[#1F497D]">{entry.actorName || entry.actor_name || 'System'}</span>
+                              <span>•</span>
+                              <span className="capitalize">{(entry.actorRole || entry.actor_role || 'Automated').toLowerCase().replace(/_/g, ' ')}</span>
                             </div>
                           </div>
                         </div>
@@ -642,41 +647,41 @@ export default function DepositDetailModal({
               {/* TAB 4: Refund Quote Snapshot */}
               {activeTab === 'QUOTE' && releaseRequest && (
                 <div className="space-y-4">
-                  <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-xs space-y-3">
-                    <div className="flex items-center justify-between border-b border-slate-200 pb-2">
-                      <span className="font-bold text-slate-900">Refund Calculation Snapshot</span>
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                        releaseRequest.status === 'APPROVED' ? 'bg-emerald-100 text-emerald-800' : 'bg-purple-100 text-purple-800'
+                  <div className="p-5 bg-[#EEF3F9]/60 border border-[#D2DFEE] rounded-xl text-[14px] space-y-4">
+                    <div className="flex items-center justify-between border-b border-[#D2DFEE] pb-3">
+                      <span className="font-bold text-[#262626] text-[16px] font-serif">Refund Calculation Snapshot</span>
+                      <span className={`px-3 py-1 rounded-full text-[12px] font-bold ${
+                        releaseRequest.status === 'APPROVED' ? 'bg-[#EAF7EE] text-[#0E5A26] border border-[#B6E2C2]' : 'bg-[#F2EDFD] text-[#472288] border border-[#D3C4F8]'
                       }`}>
                         {releaseRequest.status}
                       </span>
                     </div>
 
                     {releaseRequest.quote_snapshot ? (
-                      <div className="space-y-2">
-                        <div className="grid grid-cols-2 gap-2 text-xs">
-                          <div className="text-slate-500">Principal Deposit:</div>
-                          <div className="font-semibold text-right">&#8377;{Number(releaseRequest.quote_snapshot.principal).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
-                          <div className="text-slate-500">Accrued Interest:</div>
-                          <div className="font-semibold text-right text-emerald-700">&#8377;{Number(releaseRequest.quote_snapshot.accrued_interest).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
-                          <div className="text-slate-500">Early Release Penalty:</div>
-                          <div className="font-semibold text-right text-rose-600">-&#8377;{Number(releaseRequest.quote_snapshot.early_release_penalty).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
-                          <div className="text-slate-500">Statutory Deductions:</div>
-                          <div className="font-semibold text-right text-rose-600">-&#8377;{Number(releaseRequest.quote_snapshot.statutory_deductions).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
-                          <div className="font-bold text-slate-900 border-t border-slate-200 pt-2">Net Refund Amount:</div>
-                          <div className="font-bold text-right text-base text-[#09233B] border-t border-slate-200 pt-2">
-                            &#8377;{Number(releaseRequest.quote_snapshot.net_refund_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                      <div className="space-y-3">
+                        <div className="grid grid-cols-2 gap-2 text-[14px]">
+                          <div className="text-[#595959]">Principal Deposit:</div>
+                          <div className="font-semibold text-right tabular-nums text-[#262626]">₹{Number(releaseRequest.quote_snapshot.principal).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+                          <div className="text-[#595959]">Accrued Interest:</div>
+                          <div className="font-semibold text-right tabular-nums text-[#0E5A26]">₹{Number(releaseRequest.quote_snapshot.accrued_interest).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+                          <div className="text-[#595959]">Early Release Penalty:</div>
+                          <div className="font-semibold text-right tabular-nums text-[#8B1E1E]">-₹{Number(releaseRequest.quote_snapshot.early_release_penalty).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+                          <div className="text-[#595959]">Statutory Deductions:</div>
+                          <div className="font-semibold text-right tabular-nums text-[#8B1E1E]">-₹{Number(releaseRequest.quote_snapshot.statutory_deductions).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</div>
+                          <div className="font-bold text-[#262626] border-t border-[#D2DFEE] pt-2 text-[15px]">Net Refund Amount:</div>
+                          <div className="font-bold text-right tabular-nums text-[18px] text-[#1F497D] border-t border-[#D2DFEE] pt-2">
+                            ₹{Number(releaseRequest.quote_snapshot.net_refund_amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
                           </div>
                         </div>
 
                         {releaseRequest.quote_snapshot.components && (
-                          <div className="mt-3 pt-3 border-t border-slate-200">
-                            <span className="text-[11px] font-semibold text-slate-500 uppercase">Statutory Rule Components</span>
-                            <div className="mt-2 space-y-1.5">
+                          <div className="mt-4 pt-3 border-t border-[#D2DFEE]">
+                            <span className="text-[13px] font-semibold text-[#595959] uppercase tracking-[0.04em]">Statutory Rule Components</span>
+                            <div className="mt-2 space-y-2">
                               {releaseRequest.quote_snapshot.components.map((c: any, i: number) => (
-                                <div key={i} className="flex justify-between text-xs text-slate-700 bg-white p-2 rounded-lg border border-slate-200/80">
+                                <div key={i} className="flex justify-between text-[13px] text-[#262626] bg-white p-2.5 rounded-lg border border-[#D2DFEE]">
                                   <span>{c.description}</span>
-                                  <span className="font-bold text-slate-900">&#8377;{Number(c.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+                                  <span className="font-semibold tabular-nums text-[#262626]">₹{Number(c.amount).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
                                 </div>
                               ))}
                             </div>
@@ -684,7 +689,7 @@ export default function DepositDetailModal({
                         )}
                       </div>
                     ) : (
-                      <p className="text-xs text-slate-400">Quote calculation preview pending formal clearance approval.</p>
+                      <p className="text-[14px] text-[#595959]">Quote calculation preview pending formal clearance approval.</p>
                     )}
                   </div>
                 </div>
@@ -694,10 +699,10 @@ export default function DepositDetailModal({
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3 border-t border-slate-200 bg-slate-50 flex justify-end">
+        <div className="px-6 py-3.5 border-t border-[#D2DFEE] bg-[#EEF3F9]/60 flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-md border border-slate-300 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 shadow-xs"
+            className="h-9 px-4 rounded-lg border border-[#D9E2EC] text-[13px] font-semibold text-[#262626] bg-white hover:bg-[#EEF3F9] active:bg-[#D2DFEE] transition"
           >
             Close
           </button>

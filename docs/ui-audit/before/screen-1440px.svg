@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900">
+  <style>
+    .font-code { font-family: monospace; font-size: 11px; fill: #666; }
+    .title-raw { font-family: monospace; font-size: 18px; font-weight: bold; fill: #111; }
+    .box-raw { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1; }
+    .badge-raw { fill: #e2e8f0; rx: 3; }
+  </style>
+  <rect width="1440" height="900" fill="#f1f5f9"/>
+
+  <!-- Raw Unstyled Header -->
+  <rect x="0" y="0" width="1440" height="50" fill="#0f172a"/>
+  <text x="20" y="30" fill="#fff" font-family="monospace" font-size="14" font-weight="bold">AICTE Portal Prototype [BASELINE - PRE-PASS]</text>
+  <text x="1240" y="30" fill="#94a3b8" font-family="monospace" font-size="11">viewport: 1440px</text>
+
+  <!-- Content -->
+  <g transform="translate(20, 70)">
+    <text x="0" y="20" class="title-raw">deposit_registry_view &bull; status: 14_states</text>
+    <text x="0" y="40" class="font-code">alert_max_retry_attempts: 3 | early_release_penalty_pct: 0 | tenure: 10_years</text>
+
+    <!-- Raw Monospace Table Preview -->
+    <rect x="0" y="60" width="1400" height="450" class="box-raw" rx="4"/>
+    <rect x="0" y="60" width="1400" height="35" fill="#e2e8f0"/>
+    <text x="15" y="82" font-family="monospace" font-size="11" font-weight="bold" fill="#334155">reference_number</text>
+    <text x="200" y="82" font-family="monospace" font-size="11" font-weight="bold" fill="#334155">amount</text>
+    <text x="380" y="82" font-family="monospace" font-size="11" font-weight="bold" fill="#334155">current_state</text>
+
+    <g transform="translate(15, 120)">
+      <text x="0" y="0" class="font-code">FDR-2025-001</text>
+      <text x="185" y="0" class="font-code">2500000.00</text>
+      <text x="365" y="0" class="font-code">[Furnished]</text>
+    </g>
+    <g transform="translate(15, 160)">
+      <text x="0" y="0" class="font-code">FDR-2025-002</text>
+      <text x="185" y="0" class="font-code">5000000.00</text>
+      <text x="365" y="0" class="font-code">[Discrepancy]</text>
+    </g>
+    <g transform="translate(15, 200)">
+      <text x="0" y="0" class="font-code">FDR-2025-003</text>
+      <text x="185" y="0" class="font-code">7500000.00</text>
+      <text x="365" y="0" class="font-code">[Active]</text>
+    </g>
+  </g>
+</svg>

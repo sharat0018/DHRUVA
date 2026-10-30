@@ -172,38 +172,37 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
   const isAdmin = currentRole === 'AICTE_ADMINISTRATOR';
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="relative w-full max-w-5xl rounded-2xl bg-white shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col font-sans">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#262626]/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="relative w-full max-w-5xl rounded-xl bg-white shadow-2xl border border-[#D2DFEE] overflow-hidden max-h-[90vh] flex flex-col font-sans">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50/80 flex items-center justify-between">
+        <div className="px-6 py-4 border-b border-[#D2DFEE] bg-[#EEF3F9]/60 flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="h-10 w-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-lg">
-              📖
-            </div>
+            <span className="text-2xl" aria-hidden="true">📖</span>
             <div>
               <div className="flex items-center space-x-2">
-                <h3 className="text-base font-bold text-slate-900 tracking-tight">
+                <h3 className="text-[18px] sm:text-[20px] font-bold text-[#262626] font-serif tracking-tight">
                   Approval Process Handbook (APH) Statutory Rulebook
                 </h3>
-                <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800">
+                <span className="rounded-full bg-[#EEF3F9] px-2.5 py-0.5 text-[12px] font-semibold text-[#1F497D] border border-[#D2DFEE]">
                   Versioned Engine
                 </span>
               </div>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-[13px] text-[#595959] mt-0.5">
                 Versioned regulations across editions (APH 2020-21, 2024-27). Zero unverified values hardcoded.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 rounded-lg p-1 text-xl font-bold"
+            className="text-[#595959] hover:text-[#262626] rounded-lg p-1 text-xl font-bold min-h-[44px] min-w-[44px] flex items-center justify-center"
+            aria-label="Close modal"
           >
             &times;
           </button>
         </div>
 
         {error && (
-          <div className="p-3 bg-rose-50 border-b border-rose-200 text-xs text-rose-800 flex justify-between items-center">
+          <div className="p-3.5 bg-[#FDF0F0] border-b border-[#F5BEBE] text-[13px] text-[#8B1E1E] flex justify-between items-center">
             <span>• {error}</span>
             <button onClick={() => setError(null)} className="font-bold ml-2">
               Dismiss
@@ -213,39 +212,39 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
 
         {/* Content Body */}
         <div className="p-6 overflow-y-auto flex-1 space-y-4">
-          <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-4 text-xs text-amber-950 space-y-1">
-            <span className="font-bold flex items-center gap-1.5 text-amber-900">
-              <span>⚖️</span>
+          <div className="bg-[#FFF8E6] border border-[#F9DC96] rounded-xl p-4 text-[13px] text-[#7A4D05] space-y-1">
+            <span className="font-bold flex items-center gap-1.5 text-[#7A4D05]">
+              <span aria-hidden="true">⚖️</span>
               <span>Statutory Compliance Directive:</span>
             </span>
-            <p className="text-slate-700 leading-relaxed text-[11px]">
+            <p className="text-[#595959] leading-relaxed max-w-[75ch]">
               Rules without confirmed handbook clause numbers and official gazette page references default strictly to{' '}
-              <strong className="text-amber-900 font-semibold">Pending Confirmation</strong>. Administrative activation requires formal authorization by the AICTE Rules Administrator and is recorded in the permanent audit trail.
+              <strong className="text-[#7A4D05] font-semibold">Pending Confirmation</strong>. Administrative activation requires formal authorization by the AICTE Rules Administrator and is recorded in the permanent audit trail.
             </p>
           </div>
 
-          <div className="border border-slate-200/90 rounded-xl overflow-hidden shadow-2xs">
-            <table className="min-w-full divide-y divide-slate-200/80 text-left text-xs">
-              <thead className="bg-slate-100/80 font-bold text-slate-700 uppercase tracking-wider text-[10px]">
+          <div className="border border-[#D2DFEE] rounded-xl overflow-hidden shadow-2xs">
+            <table className="min-w-full divide-y divide-[#D2DFEE] text-left">
+              <thead className="bg-[#EEF3F9] font-semibold text-[#595959] uppercase tracking-[0.04em] text-[13px]">
                 <tr>
-                  <th scope="col" className="px-4 py-3">Regulation &amp; Rule Parameter</th>
-                  <th scope="col" className="px-4 py-3">Handbook Edition</th>
-                  <th scope="col" className="px-4 py-3">Statutory Value</th>
-                  <th scope="col" className="px-4 py-3">Citation Reference</th>
-                  <th scope="col" className="px-4 py-3">Enforcement Status</th>
-                  {isAdmin && <th scope="col" className="px-4 py-3 text-right">Administrative Action</th>}
+                  <th scope="col" className="px-5 py-3.5">Regulation &amp; Rule Parameter</th>
+                  <th scope="col" className="px-5 py-3.5 whitespace-nowrap">Handbook Edition</th>
+                  <th scope="col" className="px-5 py-3.5 whitespace-nowrap">Statutory Value</th>
+                  <th scope="col" className="px-5 py-3.5 whitespace-nowrap">Citation Reference</th>
+                  <th scope="col" className="px-5 py-3.5 whitespace-nowrap">Enforcement Status</th>
+                  {isAdmin && <th scope="col" className="px-5 py-3.5 text-right whitespace-nowrap">Action</th>}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 bg-white">
+              <tbody className="divide-y divide-[#EEF3F9] bg-white text-[14px]">
                 {loading ? (
                   <tr>
-                    <td colSpan={isAdmin ? 6 : 5} className="text-center py-10 text-slate-400">
+                    <td colSpan={isAdmin ? 6 : 5} className="text-center py-12 text-[#595959]">
                       Loading statutory rulebook parameters...
                     </td>
                   </tr>
                 ) : rules.length === 0 ? (
                   <tr>
-                    <td colSpan={isAdmin ? 6 : 5} className="text-center py-10 text-slate-400">
+                    <td colSpan={isAdmin ? 6 : 5} className="text-center py-12 text-[#595959]">
                       No statutory rules cataloged.
                     </td>
                   </tr>
@@ -253,17 +252,17 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
                   rules.map((r) => {
                     const statusMeta = formatRuleStatus(r.status);
                     return (
-                      <tr key={r.id} className="hover:bg-sky-50/40 transition duration-150 group">
+                      <tr key={r.id} className="hover:bg-[#EEF3F9]/60 transition duration-150 group">
                         {/* Rule Name & Category */}
-                        <td className="px-4 py-3.5">
-                          <div className="font-bold text-slate-900 group-hover:text-[#09233B]">
+                        <td className="px-5 py-4">
+                          <div className="font-semibold text-[#262626] group-hover:text-[#1F497D]">
                             {formatRuleTitle(r.rule_key)}
                           </div>
-                          <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                          <div className="text-[13px] text-[#595959] mt-0.5 line-clamp-1">
                             {formatRuleDescription(r.rule_key)}
                           </div>
-                          <div className="text-[10px] text-slate-400 mt-1 flex items-center gap-2">
-                            <span className="font-medium text-slate-600 bg-slate-100 px-1.5 py-0.2 rounded">
+                          <div className="text-[12px] text-[#595959] mt-1 flex items-center gap-2">
+                            <span className="font-medium text-[#1F497D] bg-[#EEF3F9] px-2 py-0.5 rounded border border-[#D2DFEE]">
                               {formatRuleCategory(r.rule_key)}
                             </span>
                             <span>• Key: {r.rule_key}</span>
@@ -271,32 +270,32 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
                         </td>
 
                         {/* Edition */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200">
+                        <td className="px-5 py-4 whitespace-nowrap">
+                          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[13px] font-semibold bg-[#EEF3F9] text-[#1F497D] border border-[#D2DFEE]">
                             {r.edition}
                           </span>
                         </td>
 
                         {/* Value & Unit */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <div className="text-sm font-bold text-slate-900">
+                        <td className="px-5 py-4 whitespace-nowrap">
+                          <div className="text-[15px] font-bold text-[#262626] tabular-nums">
                             {formatRuleValue(r.value, r.unit, r.rule_key)}
                           </div>
                           {r.unit && (
-                            <div className="text-[10px] text-slate-400 capitalize">
+                            <div className="text-[12px] text-[#595959] capitalize">
                               Unit: {r.unit}
                             </div>
                           )}
                         </td>
 
                         {/* Citation Reference */}
-                        <td className="px-4 py-3.5 text-slate-600">
-                          <div className="font-medium text-slate-700">
+                        <td className="px-5 py-4 text-[#595959]">
+                          <div className="font-medium text-[#262626] text-[13px]">
                             {r.clause_reference && r.clause_reference !== 'TBD'
                               ? `Clause ${r.clause_reference}`
                               : 'Clause Pending Gazette'}
                           </div>
-                          <div className="text-[11px] text-slate-400 mt-0.5">
+                          <div className="text-[12px] text-[#595959] mt-0.5">
                             {r.page_reference && r.page_reference !== 'TBD'
                               ? `Page ${r.page_reference}`
                               : 'Page Number Pending'}
@@ -304,9 +303,9 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
                         </td>
 
                         {/* Status */}
-                        <td className="px-4 py-3.5 whitespace-nowrap">
+                        <td className="px-5 py-4 whitespace-nowrap">
                           <span
-                            className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] border ${statusMeta.badge}`}
+                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[12px] font-semibold border ${statusMeta.badge}`}
                           >
                             <span>{statusMeta.icon}</span>
                             <span>{statusMeta.label}</span>
@@ -315,17 +314,17 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
 
                         {/* Admin Action */}
                         {isAdmin && (
-                          <td className="px-4 py-3.5 text-right whitespace-nowrap">
+                          <td className="px-5 py-4 text-right whitespace-nowrap">
                             {r.status === 'pending_confirmation' ? (
                               <button
                                 disabled={activatingId === r.id}
                                 onClick={() => handleActivate(r.id)}
-                                className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
+                                className="h-8 px-3.5 bg-[#0E5A26] hover:bg-[#093C19] text-white rounded-lg text-[13px] font-semibold disabled:opacity-50 transition shadow-xs"
                               >
                                 {activatingId === r.id ? 'Activating...' : 'Activate Rule'}
                               </button>
                             ) : (
-                              <span className="text-xs font-semibold text-emerald-700 flex items-center justify-end gap-1">
+                              <span className="text-[13px] font-semibold text-[#0E5A26] flex items-center justify-end gap-1">
                                 <span>✓</span>
                                 <span>Enforced</span>
                               </span>
@@ -342,11 +341,11 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
         </div>
 
         {/* Footer */}
-        <div className="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
+        <div className="px-6 py-3.5 border-t border-[#D2DFEE] bg-[#EEF3F9]/60 flex items-center justify-between text-[13px] text-[#595959]">
           <span>AICTE Approval Process Handbook Rules Engine • SIH26265</span>
           <button
             onClick={onClose}
-            className="px-4 py-1.5 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 shadow-2xs transition"
+            className="h-9 px-4 rounded-lg border border-[#D9E2EC] text-[13px] font-semibold text-[#262626] bg-white hover:bg-[#EEF3F9] active:bg-[#D2DFEE] transition"
           >
             Close Rulebook
           </button>

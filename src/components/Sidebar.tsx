@@ -19,6 +19,8 @@ interface SidebarProps {
   isSeeding: boolean;
   pendingActionsCount: number;
   totalDepositsCount: number;
+  isOpenMobile?: boolean;
+  onCloseMobile?: () => void;
 }
 
 export const ROLES: { id: UserRole; label: string; actorName: string; desc: string; icon: string }[] = [
@@ -79,6 +81,8 @@ export default function Sidebar({
   isSeeding,
   pendingActionsCount,
   totalDepositsCount,
+  isOpenMobile = false,
+  onCloseMobile,
 }: SidebarProps) {
   const currentRoleMeta = ROLES.find((r) => r.id === currentUser.role) || ROLES[0];
 
@@ -90,143 +94,178 @@ export default function Sidebar({
     { id: 'RULES', label: 'APH Rulebook Engine', icon: '📖' },
   ];
 
+  const handleNavClick = (section: PortalSection) => {
+    onSelectSection(section);
+    if (onCloseMobile) onCloseMobile();
+  };
+
   return (
-    <aside className="w-64 bg-[#09233B] text-white flex flex-col justify-between shrink-0 border-r border-[#0D3356] shadow-lg select-none min-h-screen">
-      <div>
-        {/* Brand Header */}
-        <div className="p-5 border-b border-slate-700/60">
-          <div className="flex items-center space-x-3">
-            <div className="h-11 w-11 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 flex flex-col items-center justify-center text-white shadow-md">
-              <span className="text-base font-black tracking-tight leading-none">ध्रुव</span>
-              <span className="text-[7px] font-bold tracking-widest uppercase opacity-90">AICTE</span>
-            </div>
-            <div>
-              <div className="flex items-center space-x-1.5">
-                <span className="text-base font-black tracking-tight text-white">DHRUVA</span>
-                <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                  GovTech
-                </span>
+    <>
+      {/* Mobile Backdrop Overlay */}
+      {isOpenMobile && (
+        <div
+          onClick={onCloseMobile}
+          className="fixed inset-0 bg-[#262626]/50 z-40 lg:hidden backdrop-blur-xs transition-opacity"
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Sidebar Container */}
+      <aside
+        className={`fixed lg:static top-0 bottom-0 left-0 z-50 w-72 lg:w-64 bg-[#1F497D] text-white flex flex-col justify-between shrink-0 border-r border-[#16365C] shadow-lg select-none min-h-screen transition-transform duration-200 ease-in-out ${
+          isOpenMobile ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}
+      >
+        <div>
+          {/* Brand Header */}
+          <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="h-11 w-11 rounded-lg bg-[#E87A2E] flex flex-col items-center justify-center text-white shadow-xs">
+                <span className="text-base font-bold tracking-tight leading-none">ध्रुव</span>
+                <span className="text-[8px] font-bold tracking-widest uppercase opacity-95">AICTE</span>
               </div>
-              <p className="text-[10px] text-slate-300 font-medium truncate max-w-[150px]">
-                AICTE FDR &amp; Deposit Portal
-              </p>
+              <div>
+                <div className="flex items-center space-x-1.5">
+                  <span className="text-base font-bold tracking-tight text-white font-serif">DHRUVA</span>
+                  <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-white/20 text-white border border-white/30">
+                    GovTech
+                  </span>
+                </div>
+                <p className="text-[12px] text-white/80 font-normal truncate max-w-[150px]">
+                  AICTE Security Deposit Portal
+                </p>
+              </div>
+            </div>
+
+            {/* Close Button for Mobile */}
+            {onCloseMobile && (
+              <button
+                onClick={onCloseMobile}
+                className="lg:hidden p-2 text-white/80 hover:text-white rounded-lg min-h-[44px] min-w-[44px] flex items-center justify-center"
+                aria-label="Close navigation sidebar"
+              >
+                &times;
+              </button>
+            )}
+          </div>
+
+          {/* Navigation Items */}
+          <nav className="p-3 space-y-1">
+            <div className="px-3 py-2 text-[12px] font-semibold uppercase tracking-[0.04em] text-white/70">
+              Portal Navigation
+            </div>
+
+            {NAV_ITEMS.map((item) => {
+              const isActive = currentSection === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => handleNavClick(item.id)}
+                  className={`w-full flex items-center justify-between px-3 py-3 rounded-lg text-[14px] font-semibold transition duration-150 min-h-[44px] ${
+                    isActive
+                      ? 'bg-white/20 text-white shadow-xs border border-white/20'
+                      : 'text-white/90 hover:bg-white/10 hover:text-white'
+                  }`}
+                >
+                  <div className="flex items-center space-x-3">
+                    <span className="text-base" aria-hidden="true">{item.icon}</span>
+                    <span>{item.label}</span>
+                  </div>
+                  {item.count !== undefined && item.count > 0 && (
+                    <span
+                      className={`text-[12px] font-bold px-2 py-0.5 rounded-full ${
+                        item.id === 'QUEUE'
+                          ? 'bg-[#E87A2E] text-white'
+                          : 'bg-white/20 text-white'
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Statutory Actions Box */}
+          <div className="p-3.5 mx-3 my-2 rounded-xl bg-white/10 border border-white/15 space-y-2.5">
+            <div className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#E87A2E]">
+              Quick Actions
+            </div>
+
+            <button
+              onClick={() => {
+                onOpenNewDepositModal();
+                if (onCloseMobile) onCloseMobile();
+              }}
+              className="w-full min-h-[44px] py-2 px-3 rounded-lg bg-[#E87A2E] hover:bg-[#C6621B] text-white font-bold text-[14px] transition flex items-center justify-center space-x-1.5 shadow-xs"
+            >
+              <span aria-hidden="true">+</span>
+              <span>Submit New FDR</span>
+            </button>
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <button
+                onClick={onTriggerCron}
+                disabled={isCheckingAlerts}
+                className="min-h-[40px] py-1.5 px-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[12px] font-semibold transition disabled:opacity-50 text-center"
+                title="Evaluates 60d, 30d, 7d statutory alert windows"
+              >
+                {isCheckingAlerts ? 'Running...' : '⚡ Daily Cron'}
+              </button>
+              <button
+                onClick={onSeedDemo}
+                disabled={isSeeding}
+                className="min-h-[40px] py-1.5 px-2 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[12px] font-semibold transition disabled:opacity-50 text-center"
+                title="Resets benchmark dataset PS-1 through PS-6"
+              >
+                {isSeeding ? 'Seeding...' : '↻ Reset Demo'}
+              </button>
             </div>
           </div>
         </div>
 
-        {/* Navigation Section */}
-        <nav className="p-3 space-y-1">
-          <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Portal Navigation
+        {/* User Session Profile & Role Switcher */}
+        <div className="p-4 border-t border-white/10 bg-[#16365C] space-y-3">
+          <div className="flex items-center space-x-3 px-1">
+            <div className="h-9 w-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-[14px] font-bold text-[#E87A2E]">
+              {currentUser.name.charAt(0)}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="text-[14px] font-bold text-white truncate">{currentUser.name}</div>
+              <div className="text-[12px] text-white/70 truncate">
+                {currentUser.institutionName || currentRoleMeta.actorName}
+              </div>
+            </div>
           </div>
 
-          {NAV_ITEMS.map((item) => {
-            const isActive = currentSection === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => onSelectSection(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition duration-150 ${
-                  isActive
-                    ? 'bg-white/15 text-white shadow-xs border border-white/10'
-                    : 'text-slate-300 hover:bg-white/5 hover:text-white'
-                }`}
-              >
-                <div className="flex items-center space-x-2.5">
-                  <span className="text-base">{item.icon}</span>
-                  <span>{item.label}</span>
-                </div>
-                {item.count !== undefined && item.count > 0 && (
-                  <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                      item.id === 'QUEUE'
-                        ? 'bg-rose-500 text-white animate-pulse'
-                        : 'bg-slate-700 text-slate-200'
-                    }`}
-                  >
-                    {item.count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </nav>
-
-        {/* Statutory Actions Box */}
-        <div className="p-3 mx-3 my-2 rounded-xl bg-slate-800/60 border border-slate-700/60 space-y-2">
-          <div className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
-            Quick Actions
+          {/* Quick Role Switcher Dropdown */}
+          <div className="space-y-1 pt-1">
+            <label htmlFor="role-select" className="text-[11px] font-semibold uppercase tracking-[0.04em] text-white/80 block px-1">
+              Switch Statutory Persona:
+            </label>
+            <select
+              id="role-select"
+              value={currentUser.role}
+              onChange={(e) => onRoleChange(e.target.value as UserRole)}
+              className="w-full min-h-[40px] rounded-lg bg-white text-[#262626] border border-[#D9E2EC] py-2 px-2.5 text-[13px] font-semibold focus:outline-none focus:ring-2 focus:ring-[#E87A2E] cursor-pointer"
+            >
+              {ROLES.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.icon} {r.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           <button
-            onClick={onOpenNewDepositModal}
-            className="w-full py-1.5 px-2.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs transition flex items-center justify-center space-x-1 shadow-xs"
+            onClick={onSignOut}
+            className="w-full min-h-[40px] py-2 px-2 rounded-lg border border-white/20 text-white/90 hover:bg-white/10 text-[13px] font-semibold transition text-center"
           >
-            <span>+</span>
-            <span>Submit New FDR</span>
+            Sign Out / Change Persona
           </button>
-
-          <div className="grid grid-cols-2 gap-1.5 pt-1">
-            <button
-              onClick={onTriggerCron}
-              disabled={isCheckingAlerts}
-              className="py-1 px-2 rounded-lg bg-slate-700/80 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold transition disabled:opacity-50 text-center"
-              title="Evaluates 60d, 30d, 7d statutory alert windows"
-            >
-              {isCheckingAlerts ? 'Running...' : '⚡ Daily Cron'}
-            </button>
-            <button
-              onClick={onSeedDemo}
-              disabled={isSeeding}
-              className="py-1 px-2 rounded-lg bg-slate-700/80 hover:bg-slate-700 text-slate-200 text-[10px] font-semibold transition disabled:opacity-50 text-center"
-              title="Resets benchmark dataset PS-1 through PS-6"
-            >
-              {isSeeding ? 'Seeding...' : '↻ Reset Demo'}
-            </button>
-          </div>
         </div>
-      </div>
-
-      {/* User Session Profile & Role Switcher */}
-      <div className="p-3 border-t border-slate-700/60 bg-[#061828]/60 space-y-2">
-        <div className="flex items-center space-x-2.5 px-1">
-          <div className="h-8 w-8 rounded-full bg-slate-700 border border-slate-600 flex items-center justify-center text-sm font-bold text-amber-400">
-            {currentUser.name.charAt(0)}
-          </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-bold text-white truncate">{currentUser.name}</div>
-            <div className="text-[10px] text-slate-400 truncate">
-              {currentUser.institutionName || currentRoleMeta.actorName}
-            </div>
-          </div>
-        </div>
-
-        {/* Quick Role Switcher Dropdown */}
-        <div className="space-y-1 pt-1">
-          <label className="text-[9px] font-bold uppercase tracking-wider text-slate-400 block px-1">
-            Switch Statutory Persona:
-          </label>
-          <select
-            value={currentUser.role}
-            onChange={(e) => onRoleChange(e.target.value as UserRole)}
-            className="w-full rounded-lg bg-slate-800 border border-slate-700 py-1.5 px-2 text-xs font-semibold text-slate-200 focus:outline-none focus:ring-1 focus:ring-amber-400 cursor-pointer"
-          >
-            {ROLES.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.icon} {r.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <button
-          onClick={onSignOut}
-          className="w-full py-1.5 px-2 rounded-lg border border-rose-500/30 text-rose-300 hover:bg-rose-500/10 text-xs font-semibold transition text-center"
-        >
-          Sign Out / Change Persona
-        </button>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 }
-

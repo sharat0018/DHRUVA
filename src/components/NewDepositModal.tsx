@@ -62,122 +62,146 @@ export default function NewDepositModal({ isOpen, onClose, onSuccess }: NewDepos
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="relative w-full max-w-lg rounded-xl bg-white shadow-2xl border border-slate-200 overflow-hidden">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#262626]/60 backdrop-blur-xs flex items-center justify-center p-4">
+      <div className="relative w-full max-w-lg rounded-xl bg-white shadow-2xl border border-[#D2DFEE] overflow-hidden">
+        <div className="px-6 py-4 border-b border-[#D2DFEE] bg-[#EEF3F9]/60 flex items-center justify-between">
           <div>
-            <h3 className="text-base font-bold text-slate-900">Submit New FDR Instrument</h3>
-            <p className="text-xs text-slate-500">Statutory submission from Demanded to Furnished</p>
+            <h3 className="text-[18px] font-bold text-[#262626] font-serif">Submit New FDR Instrument</h3>
+            <p className="text-[13px] text-[#595959] mt-0.5">Statutory submission from Demanded to Furnished</p>
           </div>
-          <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-lg font-bold">
+          <button
+            onClick={onClose}
+            className="text-[#595959] hover:text-[#262626] text-xl font-bold min-h-[44px] min-w-[44px] flex items-center justify-center"
+            aria-label="Close modal"
+          >
             &times;
           </button>
         </div>
 
         {error && (
-          <div className="p-3 bg-red-50 border-b border-red-200 text-xs text-red-800">
-            {error}
+          <div className="p-3 bg-[#FDF0F0] border-b border-[#F5BEBE] text-[13px] text-[#8B1E1E]">
+            • {error}
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-[14px]">
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">FDR Reference / Receipt Number *</label>
+            <label htmlFor="new-fdr-ref" className="block text-[13px] font-semibold text-[#262626] mb-1.5">
+              FDR Reference / Receipt Number *
+            </label>
             <input
+              id="new-fdr-ref"
               type="text"
               required
               value={refNum}
               onChange={(e) => setRefNum(e.target.value)}
               placeholder="e.g. FDR-SBI-2025-998811"
-              className="w-full rounded border border-slate-300 p-2 text-xs text-slate-800"
+              className="w-full h-11 rounded-lg border border-[#D9E2EC] px-3 text-[14px] text-[#262626] outline-none focus:border-[#1F497D] focus:ring-2 focus:ring-[#1F497D]/20 transition"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Bank Name *</label>
+              <label htmlFor="new-fdr-bank" className="block text-[13px] font-semibold text-[#262626] mb-1.5">
+                Bank Name *
+              </label>
               <input
+                id="new-fdr-bank"
                 type="text"
                 required
                 value={bankName}
                 onChange={(e) => setBankName(e.target.value)}
-                className="w-full rounded border border-slate-300 p-2 text-xs text-slate-800"
+                className="w-full h-11 rounded-lg border border-[#D9E2EC] px-3 text-[14px] text-[#262626] outline-none focus:border-[#1F497D] focus:ring-2 focus:ring-[#1F497D]/20 transition"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Branch *</label>
+              <label htmlFor="new-fdr-branch" className="block text-[13px] font-semibold text-[#262626] mb-1.5">
+                Branch *
+              </label>
               <input
+                id="new-fdr-branch"
                 type="text"
                 required
                 value={branch}
                 onChange={(e) => setBranch(e.target.value)}
-                className="w-full rounded border border-slate-300 p-2 text-xs text-slate-800"
+                className="w-full h-11 rounded-lg border border-[#D9E2EC] px-3 text-[14px] text-[#262626] outline-none focus:border-[#1F497D] focus:ring-2 focus:ring-[#1F497D]/20 transition"
               />
             </div>
           </div>
 
           <div>
-            <label className="block font-semibold text-slate-700 mb-1">Deposit Amount (&#8377;) *</label>
+            <label htmlFor="new-fdr-amount" className="block text-[13px] font-semibold text-[#262626] mb-1.5">
+              Deposit Principal Amount (INR) *
+            </label>
             <input
+              id="new-fdr-amount"
               type="number"
               required
               value={amount}
               onChange={(e) => setAmount(e.target.value)}
-              className="w-full rounded border border-slate-300 p-2 text-xs text-slate-800"
+              className="w-full h-11 rounded-lg border border-[#D9E2EC] px-3 text-[14px] text-[#262626] tabular-nums outline-none focus:border-[#1F497D] focus:ring-2 focus:ring-[#1F497D]/20 transition"
             />
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Issue Date *</label>
+              <label htmlFor="new-fdr-issue" className="block text-[13px] font-semibold text-[#262626] mb-1.5">
+                Issue Date *
+              </label>
               <input
+                id="new-fdr-issue"
                 type="date"
                 required
                 value={issueDate}
                 onChange={(e) => setIssueDate(e.target.value)}
-                className="w-full rounded border border-slate-300 p-1.5 text-xs text-slate-800"
+                className="w-full h-11 rounded-lg border border-[#D9E2EC] px-2.5 text-[14px] text-[#262626] outline-none focus:border-[#1F497D] transition"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Maturity Date *</label>
+              <label htmlFor="new-fdr-maturity" className="block text-[13px] font-semibold text-[#262626] mb-1.5">
+                Maturity Date *
+              </label>
               <input
+                id="new-fdr-maturity"
                 type="date"
                 required
                 value={maturityDate}
                 onChange={(e) => setMaturityDate(e.target.value)}
-                className="w-full rounded border border-slate-300 p-1.5 text-xs text-slate-800"
+                className="w-full h-11 rounded-lg border border-[#D9E2EC] px-2.5 text-[14px] text-[#262626] outline-none focus:border-[#1F497D] transition"
               />
             </div>
             <div>
-              <label className="block font-semibold text-slate-700 mb-1">Lock-in End *</label>
+              <label htmlFor="new-fdr-lockin" className="block text-[13px] font-semibold text-[#262626] mb-1.5">
+                Lock-in End *
+              </label>
               <input
+                id="new-fdr-lockin"
                 type="date"
                 required
                 value={lockInEndDate}
                 onChange={(e) => setLockInEndDate(e.target.value)}
-                className="w-full rounded border border-slate-300 p-1.5 text-xs text-slate-800"
+                className="w-full h-11 rounded-lg border border-[#D9E2EC] px-2.5 text-[14px] text-[#262626] outline-none focus:border-[#1F497D] transition"
               />
             </div>
           </div>
 
-          <div className="rounded bg-sky-50 p-2.5 border border-sky-200 text-sky-800 text-[11px]">
-            &bull; Automatically generates certified PDF with cryptographic SHA-256 hash.
-            <br />
-            &bull; Enforces magic bytes verification &amp; immutable audit trail logging.
+          <div className="rounded-lg bg-[#EEF3F9] p-3 text-[13px] text-[#1F497D] border border-[#D2DFEE] space-y-1">
+            <p>• Automatically generates certified PDF with cryptographic SHA-256 hash.</p>
+            <p>• Enforces magic bytes verification &amp; immutable audit trail logging.</p>
           </div>
 
-          <div className="flex justify-end space-x-2 pt-2 border-t border-slate-100">
+          <div className="flex justify-end space-x-3 pt-3 border-t border-[#EEF3F9]">
             <button
               type="button"
               onClick={onClose}
-              className="px-3 py-1.5 rounded border border-slate-300 text-slate-700 bg-white hover:bg-slate-50 font-semibold"
+              className="h-9 px-4 rounded-lg border border-[#D9E2EC] text-[#262626] bg-white hover:bg-[#EEF3F9] font-semibold text-[13px] transition"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-1.5 rounded bg-[#0B3B60] text-white font-semibold hover:bg-[#082b47] disabled:opacity-50 shadow-xs"
+              className="h-9 px-4 rounded-lg bg-[#1F497D] text-white font-semibold text-[13px] hover:bg-[#16365C] disabled:opacity-50 transition shadow-xs"
             >
               {loading ? 'Submitting...' : 'Submit FDR'}
             </button>
@@ -187,4 +211,3 @@ export default function NewDepositModal({ isOpen, onClose, onSuccess }: NewDepos
     </div>
   );
 }
-
