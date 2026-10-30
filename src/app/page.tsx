@@ -593,7 +593,7 @@ export default function HomePage() {
 
           {/* SECTION 5: APH Statutory Rulebook Engine (RULES) - Full Page Dedicated Workspace */}
           {currentSection === 'RULES' && (
-            <RulebookView currentRole={currentUser.role} />
+            <RulebookView currentRole={currentUser.role} currentUserId={currentUser.id} />
           )}
         </main>
         </div>
@@ -653,6 +653,7 @@ export default function HomePage() {
       <RulebookModal
         isOpen={isRulebookOpen}
         currentRole={currentUser.role}
+        currentUserId={currentUser.id}
         onClose={() => setIsRulebookOpen(false)}
       />
     </div>

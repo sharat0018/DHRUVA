@@ -6,6 +6,7 @@ import { UserRole } from '@/lib/types';
 interface RulebookModalProps {
   isOpen: boolean;
   currentRole: UserRole;
+  currentUserId?: string;
   onClose: () => void;
 }
 
@@ -200,7 +201,7 @@ function formatRuleStatus(status: string) {
   };
 }
 
-export default function RulebookModal({ isOpen, currentRole, onClose }: RulebookModalProps) {
+export default function RulebookModal({ isOpen, currentRole, currentUserId, onClose }: RulebookModalProps) {
   const [rules, setRules] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -237,7 +238,8 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          adminId: 'aicte-admin-demo',
+          adminUserId: currentUserId || 'aicte-admin-demo',
+          adminId: currentUserId || 'aicte-admin-demo',
           reason: 'Administrative activation authorized under Approval Process Handbook mandate.',
         }),
       });
