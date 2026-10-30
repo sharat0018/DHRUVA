@@ -93,3 +93,4 @@ To independently reproduce the benchmark on any machine:
 npm run gate:perf
 ```
 The test suite will seed 5,000 deposits, run the assertions, and print actual millisecond latencies to standard output.
+

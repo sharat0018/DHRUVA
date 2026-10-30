@@ -326,3 +326,4 @@ export async function executeAdapterVerification(
 
   return { result: 'pending' };
 }
+

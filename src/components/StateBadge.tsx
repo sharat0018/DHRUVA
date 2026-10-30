@@ -49,3 +49,4 @@ export default function StateBadge({ state }: StateBadgeProps) {
     </span>
   );
 }
+

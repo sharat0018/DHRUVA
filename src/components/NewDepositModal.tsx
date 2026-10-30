@@ -187,3 +187,4 @@ export default function NewDepositModal({ isOpen, onClose, onSuccess }: NewDepos
     </div>
   );
 }
+

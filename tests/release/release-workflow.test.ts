@@ -296,3 +296,4 @@ describe('Release Workflow, Clearances & Separation of Duties (release-workflow)
     ).rejects.toThrow(/DUAL_APPROVAL_SAME_ACTOR/);
   });
 });
+

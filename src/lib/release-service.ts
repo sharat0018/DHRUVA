@@ -471,3 +471,4 @@ export async function completeRelease(
 
   return updateRes.rows[0];
 }
+

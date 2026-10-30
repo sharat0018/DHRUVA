@@ -46,3 +46,4 @@ CREATE TRIGGER trg_release_separation_of_duties
 BEFORE INSERT OR UPDATE OF approver1_id, approver2_id ON release_requests
 FOR EACH ROW
 EXECUTE FUNCTION validate_release_separation_of_duties();
+

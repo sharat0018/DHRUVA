@@ -44,6 +44,17 @@ export async function createTestDb(): Promise<PGlite> {
  * Runs all SQL migrations in db/migrations in alphabetical/numerical order.
  */
 export async function runMigrations(db: PGlite): Promise<void> {
+  // Check if initial schema already executed in persistent database
+  try {
+    const checkRes = await db.query<{ tbl: string | null }>(`SELECT to_regclass('public.institutions') as tbl;`);
+    if (checkRes.rows[0]?.tbl) {
+      isMigrated = true;
+      return;
+    }
+  } catch {
+    // If check fails on empty database, proceed with migrations
+  }
+
   const migrationsDir = path.resolve(process.cwd(), 'db/migrations');
   if (!fs.existsSync(migrationsDir)) {
     throw new Error(`Migrations directory not found at ${migrationsDir}`);

@@ -60,3 +60,4 @@ export default function SourceBadge({ source, isSimulated = false }: SourceBadge
     </span>
   );
 }
+

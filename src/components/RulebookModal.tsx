@@ -186,3 +186,4 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
     </div>
   );
 }
+

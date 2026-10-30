@@ -137,3 +137,4 @@ This walkthrough script guides evaluators through live demonstration of the **si
 7. **Step 5: Completion & Statutory Discharge**
    - Click **"Complete Discharge & Release"**.
    - Deposit transitions to terminal state **`Released`**. Obligation is discharged!
+

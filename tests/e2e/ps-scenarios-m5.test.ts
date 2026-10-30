@@ -2,12 +2,12 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { createTestDb } from '@/lib/db';
 import { PGlite } from '@electric-sql/pglite';
 import { seedRuleTable } from '@/lib/rules-engine';
-import { 
-  checkReleasePrerequisites, 
-  requestDepositRelease, 
-  recordClearanceDecision, 
-  approveRelease, 
-  completeRelease 
+import {
+  checkReleasePrerequisites,
+  requestDepositRelease,
+  recordClearanceDecision,
+  approveRelease,
+  completeRelease
 } from '@/lib/release-service';
 import { storeDocument } from '@/lib/storage';
 

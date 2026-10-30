@@ -239,3 +239,4 @@ export async function processPendingAlerts(
 
   return { sent, failed, escalated };
 }
+

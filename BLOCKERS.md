@@ -20,3 +20,4 @@ This document records all pending decisions, open regulatory clarifications, and
 ## 2. Technical Blockers & Retry Limits
 
 *No technical blockers currently active. All gate suites (gate:fast and gate:db) are functional.*
+

@@ -44,3 +44,4 @@
 
 - **Embedded Runtime:** For deterministic zero-dependency execution across any Windows or Linux development environment without requiring Docker or native `psql`, the portal utilizes `@electric-sql/pglite` (WebAssembly-compiled PostgreSQL 16+).
 - **Production Portability:** The database abstraction layer in `src/lib/db.ts` automatically switches to native PostgreSQL / hosted Supabase when `DATABASE_URL` is configured, using the exact same standard SQL migration files (`db/migrations/001` through `006`).
+

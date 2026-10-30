@@ -168,3 +168,4 @@ describe('Alerts Engine, Idempotent Cron & Escalation (alerts-cron)', () => {
     expect(parseInt(alertsRes.rows[0].count, 10)).toBe(0);
   });
 });
+

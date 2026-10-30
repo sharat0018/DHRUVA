@@ -71,3 +71,4 @@ Security in the portal is enforced at the **PostgreSQL database engine layer**, 
 - **100% Parameterized Prepared Statements:** All database interactions in `src/lib/` utilize parameterized `$1, $2, ...` query placeholders. No string concatenation of user input is permitted.
 - **Type Safety & Validation:** All API payloads are validated with Zod schemas and TypeScript strict mode (`strict: true`).
 - **React Auto-Escaping:** User inputs displayed in the Next.js UI are rendered via React JSX, automatically preventing HTML/script injection.
+

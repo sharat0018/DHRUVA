@@ -183,3 +183,4 @@ export default function RenewalModal({ deposit, onClose, onSuccess }: RenewalMod
     </div>
   );
 }
+

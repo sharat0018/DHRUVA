@@ -55,3 +55,4 @@ Measurements performed according to the WCAG 2.1 relative luminance algorithm:
 - **Header Scoping:** Data tables declare `<th scope="col">` on all column headers (`Reference #`, `Institution`, `Bank`, `Amount`, `Maturity Date`, `Lifecycle State`, `Source Tag`).
 - **Cryptographic Status:** Tamper detection outcomes are explicitly read as `"SHA-256 INTACT"` or `"TAMPER DETECTED: Cryptographic hash mismatch"`, ensuring vision-impaired auditors are alerted immediately.
 - **Source Attribution:** Badges are pronounced as complete sentences: `"[BANK CONFIRMED]"` and `"[SIMULATED]"` rather than relying solely on color indicators.
+
