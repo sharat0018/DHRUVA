@@ -189,8 +189,68 @@ This log tracks all completed milestones, gate runs, tasks, tests, and files cha
 
 ---
 
+## Milestone M6: Dashboard, Search, Reports, Audit View & UI Portal
+- **Status:** COMPLETED & GREEN
+- **Date:** 2026-10-30
+- **Gate Result:** PASS (`npm run gate` passed clean across `gate:fast`, `gate:db`, and Next.js `build`).
+- **Tasks Completed:**
+  - Implemented `getRoleDashboard` in `src/lib/dashboard-service.ts`: role-scoped state counts, Action Due / scrutiny queues tailored for each role (Institution User, Regional Officer, Verification Officer, Release Approver, AICTE Administrator, Auditor).
+  - Implemented `searchDeposits` supporting multi-criteria filtering: institution code/name, reference number, bank name, current state, amount range (min/max), and maturity date range, strictly respecting RLS tenancy scoping.
+  - Implemented `getDepositTimeline` reconstructing the complete chronological lifecycle from the append-only `audit_entries` table.
+  - Implemented `exportDepositsToCSV` generating standard CSV export with field-level source attribution badges (`[INSTITUTION_SUBMITTED]`, `[BANK_CONFIRMED]`, `[MANUALLY_VERIFIED]`, `[OFFICER_ASSERTED]`, `[SYSTEM_CALCULATED]`).
+  - Scaffolded Next.js App Router interactive UI:
+    - `src/components/Navbar.tsx`: Institutional AICTE header, role switcher dropdown, demo seed trigger, simulation mode indicator.
+    - `src/components/DashboardMetrics.tsx`: KPI counter cards for all 14 lifecycle states, priority Action Due queue, cron trigger button, statutory rule reminders.
+    - `src/components/DepositsTable.tsx`: Real-time searchable and filterable registry table, source attribution badges, CSV download.
+    - `src/components/DepositDetailModal.tsx`: Comprehensive deposit inspection modal with tabs for Instrument Details, Cryptographic SHA-256 Documents, Immutable Audit Trail Timeline, and Frozen Refund Quote Snapshot, plus dynamic workflow action buttons for every state.
+    - `src/components/NewDepositModal.tsx`: FDR submission modal with magic-bytes detection and SHA-256 calculation.
+    - `src/components/RenewalModal.tsx`: Replacement FDR linking and renewal chain modal.
+    - `src/components/ResolveDiscrepancyModal.tsx`: Officer discrepancy scrutiny resolution modal.
+    - `src/components/RulebookModal.tsx`: APH handbook rule versioning manager with administrator activation.
+    - `src/components/StateBadge.tsx` and `src/components/SourceBadge.tsx`: Accessible badges with `[SIMULATED]` indicators.
+  - Implemented comprehensive Next.js API route suite:
+    - `/api/dashboard`, `/api/deposits`, `/api/deposits/[id]`, `/api/deposits/[id]/verify`, `/api/deposits/[id]/resolve-discrepancy`, `/api/deposits/[id]/renew`, `/api/deposits/[id]/release`, `/api/release/[id]/clearance`, `/api/release/[id]/approve`, `/api/release/[id]/complete`, `/api/rules`, `/api/rules/[id]/activate`, `/api/cron/daily-check`, `/api/seed`.
+- **Files Created / Changed:**
+  - `src/lib/dashboard-service.ts`
+  - `src/lib/seed.ts`
+  - `src/app/page.tsx`
+  - `src/components/Navbar.tsx`
+  - `src/components/DashboardMetrics.tsx`
+  - `src/components/DepositsTable.tsx`
+  - `src/components/DepositDetailModal.tsx`
+  - `src/components/NewDepositModal.tsx`
+  - `src/components/RenewalModal.tsx`
+  - `src/components/ResolveDiscrepancyModal.tsx`
+  - `src/components/RulebookModal.tsx`
+  - `src/components/StateBadge.tsx`
+  - `src/components/SourceBadge.tsx`
+  - `src/app/api/dashboard/route.ts`
+  - `src/app/api/deposits/route.ts`
+  - `src/app/api/deposits/[id]/route.ts`
+  - `src/app/api/deposits/[id]/verify/route.ts`
+  - `src/app/api/deposits/[id]/resolve-discrepancy/route.ts`
+  - `src/app/api/deposits/[id]/renew/route.ts`
+  - `src/app/api/deposits/[id]/release/route.ts`
+  - `src/app/api/release/[id]/clearance/route.ts`
+  - `src/app/api/release/[id]/approve/route.ts`
+  - `src/app/api/release/[id]/complete/route.ts`
+  - `src/app/api/rules/route.ts`
+  - `src/app/api/rules/[id]/activate/route.ts`
+  - `src/app/api/cron/daily-check/route.ts`
+  - `src/app/api/seed/route.ts`
+  - `next.config.mjs`
+  - `scripts/gate.mjs`
+  - `tests/dashboard/dashboard-and-reports.test.ts`
+- **Tests Added (4 tests, 4 passing; Total tests: 78):**
+  - Role dashboard counts & action due scoping (1 test)
+  - Search and filter multi-criteria queries & RLS isolation (1 test)
+  - Deposit timeline reconstruction from audit log (1 test)
+  - CSV export format & source attribution tags (1 test)
+
+---
+
 ## Current Status & Next Gate
-- **Total Passing Tests:** 74/74 across 13 test suites
-- **Next Milestone:** Milestone M6 (Dashboard, search, reports, audit view, deposit timeline, export)
-- **Active Skills for M6:** `e2e-scenarios`.
-- **Target Deliverables:** Role-based dashboards, search & filter engine, deposit timeline from audit log, CSV/PDF export, source attribution badges.
+- **Total Passing Tests:** 78/78 across 14 test suites
+- **Next Milestone:** Milestone M7 (Hardening, Performance benchmark, Accessibility, and Final Deliverables)
+- **Active Skills for M7:** `test-loop`.
+- **Target Deliverables:** `gate:perf` with 5,000 synthetic deposits, `PERF.md`, `ACCESSIBILITY.md`, `README.md`, `DEMO.md`, `KNOWN_LIMITATIONS.md`, `SECURITY.md`, `ARCHITECTURE.md`.

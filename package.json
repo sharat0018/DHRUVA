@@ -11,9 +11,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "gate:fast": "npm run lint && npx tsc --noEmit && vitest run tests/state-machine tests/rules tests/documents tests/verification tests/alerts tests/release tests/e2e",
+    "gate:fast": "npm run lint && npx tsc --noEmit && vitest run tests/state-machine tests/rules tests/documents tests/verification tests/alerts tests/release tests/dashboard tests/e2e",
     "gate:db": "vitest run tests/db",
-    "gate": "npm run gate:fast && npm run gate:db && npm run build"
+    "gate": "node scripts/gate.mjs"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.2.14",
