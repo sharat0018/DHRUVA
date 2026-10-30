@@ -168,7 +168,7 @@ export default function DashboardMetrics({
                 >
                   <div className="space-y-1">
                     <div className="flex items-center space-x-2">
-                      <span className="text-xs font-bold font-mono text-slate-900 group-hover:text-[#09233B]">
+                      <span className="text-xs font-bold text-slate-900 group-hover:text-[#09233B]">
                         {item.referenceNumber}
                       </span>
                       <StateBadge state={item.currentState} />

@@ -60,8 +60,8 @@ export default function ResolveDiscrepancyModal({
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-slate-900">Resolve Scrutiny Discrepancy</h3>
-            <p className="text-xs text-slate-500">
-              Deposit: <span className="font-mono font-bold">{deposit.reference_number}</span>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Deposit Reference: <span className="font-bold text-slate-800">{deposit.reference_number}</span>
             </p>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-lg font-bold">
@@ -76,13 +76,15 @@ export default function ResolveDiscrepancyModal({
         )}
 
         <form onSubmit={handleResolve} className="p-6 space-y-4 text-xs">
-          <div className="p-3 bg-rose-50 border border-rose-200 rounded text-rose-900 space-y-1">
-            <div className="font-semibold">Mismatched Field: {discrepancy.field_name}</div>
-            <div className="text-[11px]">
-              Institution Submitted: <span className="font-mono">{discrepancy.submitted_value}</span>
+          <div className="p-3.5 bg-rose-50/70 border border-rose-200 rounded-xl text-rose-900 space-y-1.5">
+            <div className="font-bold text-rose-950">
+              Mismatched Parameter: {discrepancy.field_name.replace(/_/g, ' ').toUpperCase()}
             </div>
-            <div className="text-[11px]">
-              Bank Confirmed: <span className="font-mono font-bold text-rose-700">{discrepancy.confirmed_value}</span>
+            <div className="text-xs text-slate-700">
+              Submitted by Institution: <span className="font-semibold text-slate-900">{discrepancy.submitted_value}</span>
+            </div>
+            <div className="text-xs text-rose-900">
+              Confirmed by Bank: <span className="font-bold">{discrepancy.confirmed_value}</span>
             </div>
           </div>
 

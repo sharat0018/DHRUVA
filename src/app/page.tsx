@@ -355,7 +355,7 @@ export default function HomePage() {
                     >
                       <div className="space-y-1">
                         <div className="flex items-center space-x-2">
-                          <span className="font-bold font-mono text-xs text-slate-900 hover:text-[#09233B]">
+                          <span className="font-bold text-xs text-slate-900 hover:text-[#09233B]">
                             {item.referenceNumber}
                           </span>
                           <StateBadge state={item.currentState} />
@@ -397,7 +397,7 @@ export default function HomePage() {
                   AICTE Statutory Security Deposit Lifecycle State Machine (14 States &bull; 20 Transitions)
                 </h2>
                 <p className="text-xs text-slate-500 mt-1">
-                  Enforced concurrently in application logic and PostgreSQL database triggers (<code className="text-[#09233B] font-mono font-bold">trg_deposit_state_transition</code>).
+                  Enforced concurrently in application logic and PostgreSQL database triggers (<span className="text-[#09233B] font-semibold">trg_deposit_state_transition</span>).
                 </p>
               </div>
 

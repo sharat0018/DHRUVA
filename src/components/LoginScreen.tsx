@@ -205,7 +205,7 @@ export default function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
 
             <div className="mt-8 pt-4 border-t border-slate-700/50 text-[11px] text-slate-400 flex items-center justify-between">
               <span>Approval Process Handbook Gateway</span>
-              <span className="text-slate-300 font-mono">v2024-27 Active</span>
+              <span className="text-slate-200 font-semibold">v2024-27 Active</span>
             </div>
           </div>
 

@@ -221,7 +221,7 @@ export default function DepositsTable({
                     <div className="font-semibold text-slate-900 group-hover:text-[#09233B]">
                       {dep.institution_name}
                     </div>
-                    <div className="text-[11px] text-slate-400 font-mono">
+                    <div className="text-[11px] text-slate-400 font-medium">
                       Code: {dep.institution_code}
                     </div>
                   </td>
@@ -281,7 +281,7 @@ export default function DepositsTable({
       {/* Table Footer Summary */}
       <div className="px-5 py-3 border-t border-slate-200/80 bg-slate-50/50 flex items-center justify-between text-xs text-slate-500">
         <span>Showing {deposits.length} of {totalCount} total registered security deposits</span>
-        <span className="font-mono text-[11px]">Approval Process Handbook Governed</span>
+        <span className="text-[11px] text-slate-500 font-medium">Approval Process Handbook Governed</span>
       </div>
     </div>
   );

@@ -60,8 +60,8 @@ export default function RenewalModal({ deposit, onClose, onSuccess }: RenewalMod
         <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-slate-900">Initiate FDR Renewal</h3>
-            <p className="text-xs text-slate-500">
-              Links replacement FDR to parent <span className="font-mono font-bold">{deposit.reference_number}</span>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Links replacement FDR to parent <span className="font-bold text-slate-800">{deposit.reference_number}</span>
             </p>
           </div>
           <button onClick={onClose} className="text-slate-400 hover:text-slate-600 text-lg font-bold">

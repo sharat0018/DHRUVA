@@ -38,7 +38,7 @@ export default function TopHeader({ user, currentSection }: TopHeaderProps) {
         </div>
         <div className="flex items-center space-x-3 text-slate-300">
           <span>Smart India Hackathon (SIH26265)</span>
-          <span className="font-mono text-amber-400 font-semibold">DHRUVA v1.0</span>
+          <span className="text-amber-400 font-bold">DHRUVA v1.0</span>
         </div>
       </div>
 
