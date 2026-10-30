@@ -99,7 +99,7 @@ export default function StateBadge({ state, className = '' }: StateBadgeProps) {
         return {
           bg: 'bg-[#F1F5F9] text-[#475569] border-[#CBD5E1]',
           dot: 'bg-[#64748B]',
-          label: s,
+          label: String(s).replace(/_/g, ' '),
         };
     }
   };

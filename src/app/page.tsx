@@ -193,8 +193,8 @@ export default function HomePage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#EEF3F9] flex font-sans selection:bg-[#E87A2E]/20 text-[#262626]">
-      {/* Modern Sidebar Navigation */}
+    <div className="h-screen w-full overflow-hidden bg-[#EEF3F9] flex font-sans selection:bg-[#E87A2E]/20 text-[#262626]">
+      {/* Docked Stationary Sidebar Navigation */}
       <Sidebar
         currentSection={currentSection}
         onSelectSection={(sec) => {
@@ -218,31 +218,32 @@ export default function HomePage() {
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
       />
 
-      {/* Main Content Area */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
+      {/* Main Content Area - Docked Header with Scrollable Body */}
+      <div className="flex-1 h-screen flex flex-col min-w-0 overflow-hidden">
         <TopHeader
           user={currentUser}
           currentSection={currentSection}
           onToggleSidebar={() => setIsMobileSidebarOpen((prev) => !prev)}
         />
 
-        <main className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto">
-          {/* Notification Alert Banner */}
-          {bannerMessage && (
-            <div className="rounded-xl bg-white border border-[#BBD8F6] p-4 text-[14px] text-[#124B88] flex items-center justify-between shadow-xs">
-              <div className="flex items-center space-x-3">
-                <span className="text-lg" aria-hidden="true">📢</span>
-                <span className="font-medium max-w-[75ch]">{bannerMessage}</span>
+        <div className="flex-1 overflow-y-auto">
+          <main className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto pb-16">
+            {/* Notification Alert Banner */}
+            {bannerMessage && (
+              <div className="rounded-xl bg-white border border-[#BBD8F6] p-4 text-[14px] text-[#124B88] flex items-center justify-between shadow-xs">
+                <div className="flex items-center space-x-3">
+                  <span className="text-lg" aria-hidden="true">📢</span>
+                  <span className="font-medium max-w-[75ch]">{bannerMessage}</span>
+                </div>
+                <button
+                  onClick={() => setBannerMessage(null)}
+                  className="text-[#124B88] hover:text-[#09233B] font-bold text-base ml-4 p-1"
+                  aria-label="Dismiss banner message"
+                >
+                  &times;
+                </button>
               </div>
-              <button
-                onClick={() => setBannerMessage(null)}
-                className="text-[#124B88] hover:text-[#09233B] font-bold text-base ml-4 p-1"
-                aria-label="Dismiss banner message"
-              >
-                &times;
-              </button>
-            </div>
-          )}
+            )}
 
           {/* SECTION 1: Executive Dashboard (OVERVIEW) */}
           {currentSection === 'OVERVIEW' && (
@@ -517,6 +518,7 @@ export default function HomePage() {
             </div>
           )}
         </main>
+        </div>
       </div>
 
       {/* Modals */}

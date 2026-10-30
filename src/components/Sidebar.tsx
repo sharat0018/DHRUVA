@@ -56,7 +56,7 @@ export const ROLES: { id: UserRole; label: string; actorName: string; desc: stri
     id: 'AICTE_ADMINISTRATOR',
     label: 'AICTE Administrator',
     actorName: 'Dr. R. K. Sharma, HQ Rules & Policy',
-    desc: 'Manages users, activates rule versions',
+    desc: 'Manages rules, activates versions, sets policies',
     icon: '⚙️',
   },
   {
@@ -110,17 +110,18 @@ export default function Sidebar({
         />
       )}
 
-      {/* Sidebar Container */}
+      {/* Docked Static Sidebar Container: Always fixed in viewport, never scrolls away */}
       <aside
-        className={`fixed lg:static top-0 bottom-0 left-0 z-50 w-72 lg:w-64 bg-[#1F497D] text-white flex flex-col justify-between shrink-0 border-r border-[#16365C] shadow-lg select-none min-h-screen transition-transform duration-200 ease-in-out ${
+        className={`fixed lg:sticky top-0 left-0 z-50 w-72 lg:w-64 h-screen bg-[#1F497D] text-white flex flex-col justify-between shrink-0 border-r border-[#16365C] shadow-lg select-none transition-transform duration-200 ease-in-out ${
           isOpenMobile ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
         }`}
       >
-        <div>
+        {/* Top Scrollable Portion for Small Vertical Screens */}
+        <div className="flex-1 overflow-y-auto min-h-0 flex flex-col justify-start">
           {/* Brand Header */}
-          <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between">
+          <div className="p-4 sm:p-5 border-b border-white/10 flex items-center justify-between shrink-0">
             <div className="flex items-center space-x-3">
-              <div className="h-11 w-11 rounded-lg bg-[#E87A2E] flex flex-col items-center justify-center text-white shadow-xs">
+              <div className="h-11 w-11 rounded-lg bg-[#E87A2E] flex flex-col items-center justify-center text-white shadow-xs shrink-0">
                 <span className="text-base font-bold tracking-tight leading-none">ध्रुव</span>
                 <span className="text-[8px] font-bold tracking-widest uppercase opacity-95">AICTE</span>
               </div>
@@ -161,7 +162,7 @@ export default function Sidebar({
                 <button
                   key={item.id}
                   onClick={() => handleNavClick(item.id)}
-                  className={`w-full flex items-center justify-between px-3 py-3 rounded-lg text-[14px] font-semibold transition duration-150 min-h-[44px] ${
+                  className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-[14px] font-semibold transition duration-150 min-h-[44px] ${
                     isActive
                       ? 'bg-white/20 text-white shadow-xs border border-white/20'
                       : 'text-white/90 hover:bg-white/10 hover:text-white'
@@ -225,10 +226,10 @@ export default function Sidebar({
           </div>
         </div>
 
-        {/* User Session Profile & Role Switcher */}
-        <div className="p-4 border-t border-white/10 bg-[#16365C] space-y-3">
+        {/* User Session Profile & Role Switcher: ALWAYS pinned to the bottom of the viewport */}
+        <div className="shrink-0 p-4 border-t border-white/10 bg-[#16365C] space-y-3">
           <div className="flex items-center space-x-3 px-1">
-            <div className="h-9 w-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-[14px] font-bold text-[#E87A2E]">
+            <div className="h-9 w-9 rounded-full bg-white/20 border border-white/30 flex items-center justify-center text-[14px] font-bold text-[#E87A2E] shrink-0">
               {currentUser.name.charAt(0)}
             </div>
             <div className="flex-1 min-w-0">

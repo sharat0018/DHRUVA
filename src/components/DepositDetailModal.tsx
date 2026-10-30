@@ -387,7 +387,7 @@ export default function DepositDetailModal({
                           : 'bg-white text-[#262626] border-[#D9E2EC] hover:bg-[#EEF3F9]'
                       }`}
                     >
-                      {clr.cell_name}: {clr.status}
+                      {clr.cell_name.replace(/_/g, ' ')}: {clr.status.replace(/_/g, ' ')}
                     </button>
                   ))}
                 </div>
@@ -470,7 +470,7 @@ export default function DepositDetailModal({
                   <div className="grid grid-cols-2 md:grid-cols-3 gap-5 bg-[#EEF3F9]/60 p-5 rounded-xl border border-[#D2DFEE]">
                     <div>
                       <span className="text-[13px] font-semibold text-[#595959] uppercase tracking-[0.04em]">Instrument Type</span>
-                      <p className="text-[15px] font-bold text-[#262626] mt-1">{deposit.deposit_type}</p>
+                      <p className="text-[15px] font-bold text-[#262626] mt-1">{deposit.deposit_type?.replace(/_/g, ' ')}</p>
                     </div>
                     <div>
                       <span className="text-[13px] font-semibold text-[#595959] uppercase tracking-[0.04em]">Principal Amount</span>
@@ -570,7 +570,7 @@ export default function DepositDetailModal({
                             <div className="flex items-center space-x-2">
                               <span className="font-semibold text-[#262626]">{doc.file_name}</span>
                               <span className="rounded-full bg-[#EEF3F9] px-2.5 py-0.5 text-[12px] font-semibold text-[#1F497D] border border-[#D2DFEE]">
-                                {doc.document_type}
+                                {doc.document_type?.replace(/_/g, ' ')}
                               </span>
                             </div>
                             <div className="text-[13px] font-mono text-[#595959] truncate max-w-md">

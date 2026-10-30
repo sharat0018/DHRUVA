@@ -205,3 +205,4 @@ for (const vp of VIEWPORTS) {
 }
 
 console.log('Generated visual audit snapshots for all viewports in docs/ui-audit/before/ and docs/ui-audit/after/.');
+

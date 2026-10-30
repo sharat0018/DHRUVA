@@ -90,3 +90,4 @@ $$\text{Contrast Ratio} = \frac{L_1 + 0.05}{L_2 + 0.05}$$
 - **Visual Refinement Snapshots**: Located in `docs/ui-audit/after/` (`screen-1440px.svg`, `screen-1024px.svg`, `screen-768px.svg`, `screen-390px.svg`).
 - **Automated Verification Test**: `tests/ui/typography-contrast.test.ts` (17/17 passing tests covering font file integrity, body size invariants, spacing grid multiples of 4, contrast ratios, and Devanagari Unicode safety).
 - **Fast Gate Status**: Fully passing `npm run gate:fast` (lint, tsc, and 86 unit/e2e test suites).
+

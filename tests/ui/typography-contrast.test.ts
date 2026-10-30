@@ -182,4 +182,34 @@ describe('DHRUVA UI Design Tokens, Typography & WCAG Contrast Verification', () 
       }
     });
   });
+
+  describe('6. Zero Raw Underscores in User-Facing Labels & Docked Static Sidebar Verification', () => {
+    it('verifies that Rulebook component source does not expose raw • Key: rule_key or unformatted snake_case keys', () => {
+      const rulebookPath = path.resolve(process.cwd(), 'src/components/RulebookModal.tsx');
+      const rulebookContent = fs.readFileSync(rulebookPath, 'utf8');
+
+      // Must not display "• Key: {r.rule_key}"
+      expect(rulebookContent).not.toContain('Key: {r.rule_key}');
+      expect(rulebookContent).not.toContain('• Key:');
+      
+      // Values and statuses must format with .replace(/_/g, ' ')
+      expect(rulebookContent).toContain(".replace(/_/g, ' ')");
+    });
+
+    it('verifies that Sidebar and App layout use docked static/sticky positioning with h-screen', () => {
+      const sidebarPath = path.resolve(process.cwd(), 'src/components/Sidebar.tsx');
+      const sidebarContent = fs.readFileSync(sidebarPath, 'utf8');
+      
+      // Sidebar must be h-screen and sticky or fixed on desktop so it never scrolls away
+      expect(sidebarContent).toContain('h-screen');
+      expect(sidebarContent).toContain('lg:sticky');
+
+      const pagePath = path.resolve(process.cwd(), 'src/app/page.tsx');
+      const pageContent = fs.readFileSync(pagePath, 'utf8');
+
+      // Outer page container must prevent whole-page scrolling and isolate content overflow
+      expect(pageContent).toContain('h-screen w-full overflow-hidden');
+      expect(pageContent).toContain('flex-1 overflow-y-auto');
+    });
+  });
 });

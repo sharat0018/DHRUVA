@@ -62,3 +62,4 @@ export const TYPE_SCALE = {
   label: 'text-[13px] font-semibold tracking-[0.04em] text-[#595959]',
   caption: 'text-[13px] font-normal text-[#595959]',
 } as const;
+
