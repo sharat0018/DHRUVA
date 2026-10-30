@@ -7,6 +7,7 @@ import SourceBadge from './SourceBadge';
 
 interface DepositDetailModalProps {
   depositId: string | null;
+  currentUser?: any;
   currentRole: UserRole;
   onClose: () => void;
   onRefresh: () => void;
@@ -16,6 +17,7 @@ interface DepositDetailModalProps {
 
 export default function DepositDetailModal({
   depositId,
+  currentUser,
   currentRole,
   onClose,
   onRefresh,
@@ -64,7 +66,7 @@ export default function DepositDetailModal({
         body: JSON.stringify({
           method: 'bank_confirmation',
           mockScenario: 'CONFIRMED',
-          officerId: 'officer-demo-verifier',
+          officerId: currentUser?.id,
         }),
       });
       const json = await res.json();
@@ -87,7 +89,7 @@ export default function DepositDetailModal({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           method: 'manual_review',
-          officerId: 'officer-demo-verifier',
+          officerId: currentUser?.id,
           notes: 'Scrutiny verified against physically certified bank FDR receipt.',
         }),
       });
@@ -112,7 +114,7 @@ export default function DepositDetailModal({
         body: JSON.stringify({
           method: 'bank_confirmation',
           mockScenario: 'MISMATCH',
-          officerId: 'officer-demo-verifier',
+          officerId: currentUser?.id,
         }),
       });
       const json = await res.json();
@@ -134,7 +136,7 @@ export default function DepositDetailModal({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          requestedByUserId: 'inst-user-demo',
+          requestedByUserId: currentUser?.id,
           attachSampleNoc: true, // ensure NOC attached for demo flow
         }),
       });
@@ -160,7 +162,7 @@ export default function DepositDetailModal({
         body: JSON.stringify({
           cellName,
           status: 'CLEARED',
-          decidedByUserId: 'regional-officer-demo',
+          decidedByUserId: currentUser?.id,
           note: `Affirmative clearance recorded for ${cellName} following statutory scrutiny.`,
         }),
       });
@@ -180,12 +182,11 @@ export default function DepositDetailModal({
     setActionLoading(true);
     setActionError(null);
     try {
-      const approverId = data.releaseRequest.approver1_id ? 'approver2-demo-id' : 'approver1-demo-id';
       const res = await fetch(`/api/release/${data.releaseRequest.id}/approve`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          approverId,
+          approverId: currentUser?.id,
           notes: 'Formal statutory release approved. Refund quote snapshot permanently locked.',
         }),
       });
@@ -209,7 +210,7 @@ export default function DepositDetailModal({
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          officerId: 'admin-officer-demo',
+          officerId: currentUser?.id,
         }),
       });
       const json = await res.json();
@@ -277,10 +278,12 @@ export default function DepositDetailModal({
 
         {/* Dynamic Statutory Action Toolbar */}
         {deposit && (
-          <div className="px-6 py-3 bg-sky-50/60 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2">
-            <div className="text-xs text-sky-900 font-medium">
-              <span>Workflow Actions for State: </span>
-              <span className="font-bold">{deposit.current_state}</span>
+          <div className="px-6 py-3.5 bg-sky-50/70 border-b border-sky-100 flex flex-wrap items-center justify-between gap-2.5">
+            <div className="text-xs text-sky-950 font-medium flex items-center gap-1.5">
+              <span className="text-slate-500">Statutory Actions for</span>
+              <span className="font-bold bg-white px-2 py-0.5 rounded-md border border-sky-200">
+                {deposit.current_state}
+              </span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -290,23 +293,23 @@ export default function DepositDetailModal({
                   <button
                     disabled={actionLoading}
                     onClick={handleVerifyBankConfirmation}
-                    className="px-3 py-1 bg-emerald-600 hover:bg-emerald-700 text-white rounded text-xs font-semibold shadow-xs disabled:opacity-50"
+                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
                   >
-                    Simulate Bank Confirmation [SIMULATED]
+                    ✓ Bank Confirmation (Simulated)
                   </button>
                   <button
                     disabled={actionLoading}
                     onClick={handleVerifyManual}
-                    className="px-3 py-1 bg-teal-600 hover:bg-teal-700 text-white rounded text-xs font-semibold shadow-xs disabled:opacity-50"
+                    className="px-3 py-1.5 bg-teal-600 hover:bg-teal-700 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
                   >
-                    Manual Scrutiny Verification
+                    🔍 Officer Scrutiny Sign-Off
                   </button>
                   <button
                     disabled={actionLoading}
                     onClick={handleFlagDiscrepancy}
-                    className="px-3 py-1 bg-rose-600 hover:bg-rose-700 text-white rounded text-xs font-semibold shadow-xs disabled:opacity-50"
+                    className="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
                   >
-                    Simulate Discrepancy (PS-5)
+                    ⚠️ Flag Discrepancy (Mismatch)
                   </button>
                 </>
               )}
@@ -316,9 +319,9 @@ export default function DepositDetailModal({
                 <button
                   disabled={actionLoading}
                   onClick={() => onOpenDiscrepancy(deposit, discrepancies.find((d: any) => d.status === 'open') || discrepancies[0])}
-                  className="px-3 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-semibold shadow-xs disabled:opacity-50"
+                  className="px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
                 >
-                  Resolve Discrepancy Note &rarr;
+                  📝 Resolve Discrepancy with Scrutiny Note &rarr;
                 </button>
               )}
 
@@ -327,9 +330,9 @@ export default function DepositDetailModal({
                 <button
                   disabled={actionLoading}
                   onClick={() => onOpenRenewal(deposit)}
-                  className="px-3 py-1 bg-indigo-600 hover:bg-indigo-700 text-white rounded text-xs font-semibold shadow-xs disabled:opacity-50"
+                  className="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
                 >
-                  Initiate Renewal Chain (PS-4)
+                  🔄 Initiate FDR Renewal Chain
                 </button>
               )}
 
@@ -338,22 +341,22 @@ export default function DepositDetailModal({
                 <button
                   disabled={actionLoading}
                   onClick={handleRequestRelease}
-                  className="px-3 py-1 bg-[#0B3B60] hover:bg-[#082b47] text-white rounded text-xs font-semibold shadow-xs disabled:opacity-50"
+                  className="px-3 py-1.5 bg-[#09233B] hover:bg-[#061828] text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
                 >
-                  Request Release (PS-6)
+                  📋 Request Statutory Release
                 </button>
               )}
 
               {/* Actions in Release requested (Clearances) */}
               {deposit.current_state === 'Release requested' && releaseRequest && (
                 <div className="flex items-center space-x-1.5">
-                  <span className="text-[11px] text-slate-600 font-semibold mr-1">Clear Cells:</span>
+                  <span className="text-[11px] text-slate-700 font-bold mr-1">Statutory Clearances:</span>
                   {(releaseRequest.clearances || []).map((clr: any) => (
                     <button
                       key={clr.id}
                       disabled={actionLoading || clr.status === 'CLEARED'}
                       onClick={() => handleClearCell(clr.cell_name)}
-                      className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${
+                      className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${
                         clr.status === 'CLEARED'
                           ? 'bg-emerald-100 text-emerald-800 border-emerald-300 cursor-default'
                           : 'bg-white text-slate-800 border-slate-300 hover:bg-slate-100'
@@ -370,9 +373,9 @@ export default function DepositDetailModal({
                 <button
                   disabled={actionLoading}
                   onClick={handleApproveRelease}
-                  className="px-3 py-1 bg-emerald-700 hover:bg-emerald-800 text-white rounded text-xs font-semibold shadow-xs disabled:opacity-50"
+                  className="px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-xs font-semibold shadow-2xs disabled:opacity-50 transition"
                 >
-                  Approve Release &amp; Freeze Quote
+                  ✍️ Sign Official Approval &amp; Freeze Quote
                 </button>
               )}
 

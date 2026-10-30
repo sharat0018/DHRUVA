@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { completeRelease } from '@/lib/release-service';
+import { resolveUserId } from '@/lib/auth-util';
 
 export async function POST(
   req: NextRequest,
@@ -9,13 +10,11 @@ export async function POST(
   try {
     const { id } = await params;
     const body = await req.json();
-    const { officerId } = body;
-
-    if (!officerId) {
-      return NextResponse.json({ error: 'Missing officerId.' }, { status: 400 });
-    }
+    const { officerId: rawOfficerId } = body;
 
     const db = await getDb();
+    const officerId = await resolveUserId(rawOfficerId, 'AICTE_ADMINISTRATOR', db);
+
     const result = await completeRelease(id, officerId, db);
     return NextResponse.json(result);
   } catch (err: any) {

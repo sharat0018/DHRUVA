@@ -4,6 +4,7 @@ import { executeAdapterVerification, performManualVerification, MockBankAdapter 
 import { verifyDeposit } from '@/lib/deposit-service';
 import { storeDocument } from '@/lib/storage';
 import { Deposit } from '@/lib/types';
+import { resolveUserId } from '@/lib/auth-util';
 
 export async function POST(
   req: NextRequest,
@@ -15,12 +16,13 @@ export async function POST(
     const {
       method = 'bank_confirmation', // 'bank_confirmation' | 'manual_review'
       mockScenario = 'CONFIRMED', // 'CONFIRMED' | 'MISMATCH' | 'PENDING'
-      officerId,
+      officerId: rawOfficerId,
       evidenceRef,
       notes = 'Scrutiny verification performed',
     } = body;
 
     const db = await getDb();
+    const officerId = await resolveUserId(rawOfficerId, 'VERIFICATION_OFFICER', db);
 
     // Fetch the deposit record
     const depRes = await db.query<Deposit>(`SELECT * FROM deposits WHERE id = $1;`, [id]);

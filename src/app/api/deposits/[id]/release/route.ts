@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { checkReleasePrerequisites, requestDepositRelease } from '@/lib/release-service';
 import { storeDocument } from '@/lib/storage';
+import { resolveUserId } from '@/lib/auth-util';
 
 export async function GET(
   req: NextRequest,
@@ -25,9 +26,10 @@ export async function POST(
   try {
     const { id } = await params;
     const body = await req.json();
-    const { requestedByUserId, attachSampleNoc = false } = body;
+    const { requestedByUserId: rawUserId, attachSampleNoc = false } = body;
 
     const db = await getDb();
+    const requestedByUserId = await resolveUserId(rawUserId, 'INSTITUTION_USER', db);
 
     // If requested and needed for demo, attach sample NOC
     if (attachSampleNoc) {
