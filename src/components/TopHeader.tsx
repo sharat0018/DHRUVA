@@ -70,3 +70,4 @@ export default function TopHeader({ user, currentSection }: TopHeaderProps) {
     </header>
   );
 }
+

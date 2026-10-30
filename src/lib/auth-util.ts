@@ -43,3 +43,4 @@ export async function resolveUserId(
   // Final fallback: generate a valid random UUID
   return '00000000-0000-0000-0000-000000000001';
 }
+

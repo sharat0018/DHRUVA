@@ -15,6 +15,12 @@ const config: Config = {
           navy: '#051B2C',
           light: '#F4F7FA',
         },
+        dhruva: {
+          navy: '#09233B',
+          dark: '#061828',
+          amber: '#E37318',
+          light: '#FFF8F1',
+        },
       },
     },
   },
