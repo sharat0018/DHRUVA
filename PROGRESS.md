@@ -92,3 +92,37 @@ This log tracks all completed milestones, gate runs, tasks, tests, and files cha
 - **Next Milestone:** Milestone M3 (Submission, verification and discrepancies)
 - **Active Skills for M3:** `documents-integrity`, `bank-adapter`, `state-machine`, `e2e-scenarios`.
 - **Target Scenarios:** PS-1 (New FDR submission & verification) and PS-5 (Discrepancy detection & resolution).
+
+---
+
+## Milestone M3: Submission, Verification & Discrepancies
+- **Status:** COMPLETED & GREEN
+- **Date:** 2026-10-30
+- **Gate Result:** PASS (`npm run gate` passed clean across `gate:fast`, `gate:db`, and Next.js `build`).
+- **Tasks Completed:**
+  - Implemented document storage with magic-bytes detection (`%PDF-`, `PNG`, `JPEG`), SHA-256 calculation on receipt, random storage path keys, and streaming retrieval with cryptographic tamper detection (`TAMPER_DETECTED`) in `src/lib/storage.ts`.
+  - Implemented `BankVerificationAdapter` interface, `MockBankAdapter` with `simulated: true` and `SIMULATED_MOCK_VERIFICATION` audit logging, and `HttpBankAdapter` safety stub throwing `BankAdapterNotConfigured` when unconfigured in `src/lib/bank-adapter.ts`.
+  - Implemented `performManualVerification` with required physical evidence document reference and `[MANUALLY_VERIFIED]` tagging.
+  - Implemented `submitDepositInstrument` with mandatory field validations and document check (`Demanded -> Furnished`) in `src/lib/deposit-service.ts`.
+  - Implemented discrepancy handling: automated mismatch detection, state move to `Discrepancy`, strict verification blocking, and formal resolution with notes (`Discrepancy -> Furnished`).
+  - Implemented and verified Scenario **PS-1** (New FDR submission and verification) and Scenario **PS-5** (Discrepancy identification, blocking, resolution, and verification).
+- **Files Created / Changed:**
+  - `src/lib/storage.ts`
+  - `src/lib/bank-adapter.ts`
+  - `src/lib/deposit-service.ts`
+  - `package.json`
+  - `tests/documents/documents-integrity.test.ts`
+  - `tests/verification/bank-adapter.test.ts`
+  - `tests/e2e/ps-scenarios-m3.test.ts`
+- **Tests Added (12 tests, 12 passing; Total tests: 59):**
+  - Document integrity & tamper detection (4 tests)
+  - Bank adapters & manual verification (6 tests)
+  - End-to-end scenarios PS-1 & PS-5 (2 tests)
+
+---
+
+## Current Status & Next Gate
+- **Total Passing Tests:** 59/59 across 9 test suites
+- **Next Milestone:** Milestone M4 (Alerts, renewal and escalation)
+- **Active Skills for M4:** `alerts-cron`, `state-machine`, `e2e-scenarios`.
+- **Target Scenarios:** PS-2 (Validity tracking & reminders), PS-3 (Approaching maturity & escalation), PS-4 (Renewal chain & superseding).
