@@ -11,6 +11,7 @@ import NewDepositModal from '@/components/NewDepositModal';
 import RenewalModal from '@/components/RenewalModal';
 import ResolveDiscrepancyModal from '@/components/ResolveDiscrepancyModal';
 import RulebookModal from '@/components/RulebookModal';
+import RulebookView from '@/components/RulebookView';
 import StateBadge from '@/components/StateBadge';
 import { UserRole } from '@/lib/types';
 import { DashboardCounts, ActionDueItem } from '@/lib/dashboard-service';
@@ -197,13 +198,7 @@ export default function HomePage() {
       {/* Docked Stationary Sidebar Navigation */}
       <Sidebar
         currentSection={currentSection}
-        onSelectSection={(sec) => {
-          if (sec === 'RULES') {
-            setIsRulebookOpen(true);
-          } else {
-            setCurrentSection(sec);
-          }
-        }}
+        onSelectSection={(sec) => setCurrentSection(sec)}
         currentUser={currentUser}
         onRoleChange={handleRoleChange}
         onSignOut={handleSignOut}
@@ -254,7 +249,7 @@ export default function HomePage() {
                 actionsDue={actionsDue}
                 onSelectDeposit={(id) => setSelectedDepositId(id)}
                 onOpenNewDepositModal={() => setIsNewDepositOpen(true)}
-                onOpenRulebookModal={() => setIsRulebookOpen(true)}
+                onOpenRulebookModal={() => setCurrentSection('RULES')}
                 onRunDailyCheck={handleRunDailyCheck}
                 isCheckingAlerts={isCheckingAlerts}
               />
@@ -516,6 +511,11 @@ export default function HomePage() {
                 </p>
               </div>
             </div>
+          )}
+
+          {/* SECTION 5: APH Statutory Rulebook Engine (RULES) - Full Page Dedicated Workspace */}
+          {currentSection === 'RULES' && (
+            <RulebookView currentRole={currentUser.role} />
           )}
         </main>
         </div>

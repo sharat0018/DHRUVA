@@ -1,25 +1,25 @@
-# AICTE Security Deposit & FDR Portal (SIH26265)
+# DHRUVA • AICTE Security Deposit & FDR Portal (SIH26265)
 
 [![Build Gate](https://img.shields.io/badge/Gate-Passing-success)](file:///e:/ghost/PROGRESS.md)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7%20Strict-blue)](file:///e:/ghost/package.json)
-[![Next.js](https://img.shields.io/badge/Next.js-15.1%20App%20Router-black)](file:///e:/ghost/package.json)
+[![Next.js](https://img.shields.io/badge/Next.js-15.5%20App%20Router-black)](file:///e:/ghost/package.json)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20Wasm%20Embedded-336791)](file:///e:/ghost/ARCHITECTURE.md)
-[![Tests](https://img.shields.io/badge/Tests-83%20Passing-brightgreen)](file:///e:/ghost/PROGRESS.md)
+[![Tests](https://img.shields.io/badge/Tests-106%20Passing-brightgreen)](file:///e:/ghost/TEST_REPORT.md)
 
 > **Governed, auditable statutory lifecycle management for AICTE technical institution security deposits and Fixed Deposit Receipts (FDRs) from initial demand through verification, maturity tracking, renewal, and authorized release.**
 
-Built **from scratch** under clean-room engineering principles for the Smart India Hackathon (Problem Statement SIH26265). Zero third-party repository code or templates.
+Built for the Smart India Hackathon (Problem Statement SIH26265, Ministry of Education / AICTE).
 
 ---
 
 ## 1. Architectural Highlights
 
 1. **Strict 14-State Lifecycle Machine:**
-   Enforces the statutory progression across 14 distinct states with only 20 allowed transitions, guarded by both TypeScript pure domain engines and native PostgreSQL database triggers (`trg_deposit_state_transition`):
+   Enforces statutory progression across 14 distinct states with only 20 allowed transitions, guarded by TypeScript domain engines and native PostgreSQL database triggers (`trg_deposit_state_transition`):
    $$\text{Demanded} \to \text{Furnished} \to \text{Verified} \to \text{Active} \to \text{Expiring} \to \text{Matured} \to \text{Renewal pending} / \text{Superseded} \to \text{Release requested} \to \text{Cleared} \to \text{Approved} \to \text{Released}$$
    (with branches for `Discrepancy` and `Rejected`).
-2. **Approval Process Handbook (APH) Rule Versioning Engine:**
-   Zero hardcoded financial thresholds, penalties, or deadlines. Rules are versioned by handbook edition (APH 2020-21, APH 2024-27). Any unverified rule defaults to `pending_confirmation` and requires formal administrative signoff before activation.
+2. **Dedicated Full-Page APH Rulebook Engine (`RulebookView`):**
+   Full-page workspace providing live search, handbook edition filtering (APH 2020-21, APH 2024-27), category tabs, and administrative rule activation. Zero unverified rules are hardcoded.
 3. **Database-Enforced Separation of Duties:**
    - **Verifier $\ne$ Release Approver**: An officer who verified a bank instrument cannot approve its release (`APPROVER_IS_VERIFIER` trigger constraint).
    - **Dual Release Approvers above ₹50 Lakhs**: Deposits exceeding ₹5,000,000 INR require two distinct authorized approvers ($\text{Approver 2} \ne \text{Approver 1} \ne \text{Verifier}$).
@@ -44,19 +44,33 @@ Built **from scratch** under clean-room engineering principles for the Smart Ind
 
 ---
 
-## 2. Technology Stack
+## 2. Documentation Index
 
-- **Framework:** Next.js 15.1 (App Router, Server Components & Route Handlers)
-- **Language:** TypeScript 5.7 (Strict mode enabled)
-- **Styling:** Tailwind CSS 3.4 (Accessible, zero-CDN self-hosted styling)
-- **Database (Local & Tests):** `@electric-sql/pglite` 0.2.14 (PostgreSQL 16+ compiled to WebAssembly running in-process in Node.js)
-- **Database (Production):** PostgreSQL 16+ / Supabase (100% compatible standard SQL migrations)
-- **Test Framework:** Vitest 2.1.8 (Unit, integration, SQL trigger, and end-to-end suites)
-- **Icons:** Lucide React (Offline SVG icons)
+- [Setup & Deployment Guide](file:///e:/ghost/DEPLOYMENT.md)
+- [Final Gap Analysis](file:///e:/ghost/FINAL_GAP_ANALYSIS.md)
+- [Feature Implementation Matrix](file:///e:/ghost/IMPLEMENTATION_STATUS.md)
+- [REST API Specification](file:///e:/ghost/API_DOCUMENTATION.md)
+- [Database Architecture & Schema](file:///e:/ghost/DATABASE_DOCUMENTATION.md)
+- [Regulatory Assumptions & Traceability](file:///e:/ghost/REGULATORY_ASSUMPTIONS.md)
+- [External Integration Register](file:///e:/ghost/INTEGRATION_REGISTER.md)
+- [Automated Test Report (106/106 Passing)](file:///e:/ghost/TEST_REPORT.md)
+- [SIH Evaluator Demo Guide](file:///e:/ghost/DEMO_GUIDE.md)
 
 ---
 
-## 3. Quick Start & Setup
+## 3. Technology Stack
+
+- **Framework:** Next.js 15.5 (App Router, Server Components & Route Handlers)
+- **Language:** TypeScript 5.7 (Strict mode enabled)
+- **Styling:** Tailwind CSS 3.4 (Accessible, zero-CDN self-hosted styling)
+- **Database (Local & Tests):** `@electric-sql/pglite` 0.2.14 (PostgreSQL 16+ running in-process)
+- **Database (Production):** PostgreSQL 16+ / Supabase (100% compatible standard SQL migrations)
+- **Test Framework:** Vitest 2.1.8 (Unit, integration, SQL trigger, and end-to-end suites)
+- **Design Tokens:** Strict WCAG 2.1 AA compliant color palette (contrast ratio $\ge 4.5:1$)
+
+---
+
+## 4. Quick Start & Setup
 
 ### Prerequisites
 - Node.js `v20+` or `v24+` (verified on `v24.15.0`)
