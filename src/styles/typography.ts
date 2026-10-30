@@ -63,3 +63,14 @@ export const TYPE_SCALE = {
   caption: 'text-[13px] font-normal text-[#595959]',
 } as const;
 
+/**
+ * Utility to convert raw snake_case database or code tokens into clean human-readable text.
+ * Never leaves raw '_' in user-facing text.
+ */
+export function formatHumanReadable(str: string | undefined | null): string {
+  if (!str) return '';
+  return String(str)
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+

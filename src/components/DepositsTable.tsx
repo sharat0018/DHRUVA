@@ -177,14 +177,14 @@ export default function DepositsTable({
         <table className="min-w-full divide-y divide-[#D2DFEE] text-left">
           <thead className="sticky top-0 bg-[#EEF3F9] z-10 text-[13px] font-semibold text-[#595959] uppercase tracking-[0.04em] border-b border-[#D2DFEE]">
             <tr>
-              <th scope="col" className="px-5 py-3.5 whitespace-nowrap">FDR Reference #</th>
-              <th scope="col" className="px-5 py-3.5">Technical Institution</th>
-              <th scope="col" className="px-5 py-3.5">Bank &amp; Branch</th>
-              <th scope="col" className="px-5 py-3.5 text-right whitespace-nowrap">Deposit Amount</th>
-              <th scope="col" className="px-5 py-3.5 whitespace-nowrap">Maturity Date</th>
-              <th scope="col" className="px-5 py-3.5 whitespace-nowrap">Lifecycle State</th>
-              <th scope="col" className="px-5 py-3.5 whitespace-nowrap">Source Tag</th>
-              <th scope="col" className="px-5 py-3.5 text-right whitespace-nowrap">Action</th>
+              <th scope="col" className="px-5 py-3.5 whitespace-nowrap min-w-[150px]">FDR Reference #</th>
+              <th scope="col" className="px-5 py-3.5 min-w-[220px]">Technical Institution</th>
+              <th scope="col" className="px-5 py-3.5 min-w-[180px]">Bank &amp; Branch</th>
+              <th scope="col" className="px-5 py-3.5 text-right whitespace-nowrap min-w-[140px]">Deposit Amount</th>
+              <th scope="col" className="px-5 py-3.5 whitespace-nowrap min-w-[130px]">Maturity Date</th>
+              <th scope="col" className="px-5 py-3.5 whitespace-nowrap min-w-[140px]">Lifecycle State</th>
+              <th scope="col" className="px-5 py-3.5 whitespace-nowrap min-w-[160px]">Source Tag</th>
+              <th scope="col" className="px-5 py-3.5 text-right whitespace-nowrap min-w-[100px]">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-[#EEF3F9] bg-white text-[14px] text-[#262626]">
@@ -229,8 +229,8 @@ export default function DepositsTable({
                   className="hover:bg-[#EEF3F9]/70 cursor-pointer transition duration-150 group"
                 >
                   {/* Reference # */}
-                  <td className="px-5 py-4 whitespace-nowrap">
-                    <span className="font-mono text-[13px] font-medium bg-[#EEF3F9] text-[#1F497D] px-2.5 py-1 rounded border border-[#D2DFEE]">
+                  <td className="px-5 py-4 whitespace-nowrap min-w-[150px]">
+                    <span className="text-[13px] font-semibold bg-[#EEF3F9] text-[#1F497D] px-2.5 py-1 rounded border border-[#D2DFEE] tracking-wide tabular-nums">
                       {dep.reference_number}
                     </span>
                   </td>

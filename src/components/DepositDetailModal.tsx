@@ -266,8 +266,8 @@ export default function DepositDetailModal({
               </h2>
               {deposit && <StateBadge state={deposit.current_state} />}
               {deposit?.is_synthetic && (
-                <span className="text-[12px] bg-[#EEF3F9] text-[#1F497D] px-2 py-0.5 rounded font-mono border border-[#D2DFEE]">
-                  SYNTHETIC DEMO
+                <span className="text-[12px] bg-[#EEF3F9] text-[#1F497D] px-2.5 py-0.5 rounded font-medium border border-[#D2DFEE] tracking-wide">
+                  Synthetic Dataset
                 </span>
               )}
             </div>
@@ -307,7 +307,7 @@ export default function DepositDetailModal({
             <div className="text-[13px] text-[#262626] font-medium flex items-center gap-2">
               <span className="text-[#595959]">Statutory Actions for</span>
               <span className="font-bold bg-white px-2.5 py-0.5 rounded border border-[#D2DFEE]">
-                {deposit.current_state}
+                {deposit.current_state.replace(/_/g, ' ')}
               </span>
             </div>
 
@@ -653,7 +653,7 @@ export default function DepositDetailModal({
                       <span className={`px-3 py-1 rounded-full text-[12px] font-bold ${
                         releaseRequest.status === 'APPROVED' ? 'bg-[#EAF7EE] text-[#0E5A26] border border-[#B6E2C2]' : 'bg-[#F2EDFD] text-[#472288] border border-[#D3C4F8]'
                       }`}>
-                        {releaseRequest.status}
+                        {String(releaseRequest.status).replace(/_/g, ' ')}
                       </span>
                     </div>
 

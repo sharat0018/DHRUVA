@@ -82,7 +82,7 @@ export default function ResolveDiscrepancyModal({
         <form onSubmit={handleResolve} className="p-6 space-y-4 text-[14px]">
           <div className="p-4 bg-[#FDF0F0] border border-[#F5BEBE] rounded-lg text-[#8B1E1E] space-y-1.5">
             <div className="font-bold text-[14px]">
-              Mismatched Parameter: {discrepancy.field_name.replace(/_/g, ' ').toUpperCase()}
+              Mismatched Parameter: {discrepancy.field_name.replace(/_/g, ' ').replace(/\b\w/g, (c: string) => c.toUpperCase())}
             </div>
             <div className="text-[13px] text-[#262626]">
               Submitted by Institution: <span className="font-semibold">{discrepancy.submitted_value}</span>

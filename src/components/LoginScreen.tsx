@@ -190,26 +190,15 @@ export default function LoginScreen({ onLoginSuccess }: LoginScreenProps) {
                     Security Deposit &amp; FDR Management Portal
                   </span>
                 </h2>
-                <p className="text-[14px] text-white/80 mt-3 leading-relaxed max-w-[65ch]">
-                  Statutory management for security deposits and bank Fixed Deposit Receipts (FDRs) across AICTE approved technical institutions nationwide.
+                <p className="text-[14px] text-white/90 mt-3 leading-relaxed max-w-[65ch]">
+                  Official statutory management system for joint security deposits and institutional Fixed Deposit Receipts (FDRs) across technical institutions nationwide.
                 </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 pt-2">
-                <div className="p-3 rounded-lg bg-white/10 border border-white/15">
-                  <div className="text-[#E87A2E] font-bold text-[13px]">🏛️ Governed</div>
-                  <div className="text-[12px] text-white/80 mt-0.5">APH Traceable Rules</div>
-                </div>
-                <div className="p-3 rounded-lg bg-white/10 border border-white/15">
-                  <div className="text-white font-bold text-[13px]">🔒 Tamper-Proof</div>
-                  <div className="text-[12px] text-white/80 mt-0.5">Cryptographic Audit</div>
-                </div>
               </div>
             </div>
 
             <div className="mt-8 pt-4 border-t border-white/15 text-[12px] text-white/70 flex items-center justify-between">
-              <span>Approval Process Handbook</span>
-              <span className="text-white font-semibold">v2024-27 Active</span>
+              <span>Government of India</span>
+              <span className="text-white font-medium">All India Council for Technical Education</span>
             </div>
           </div>
 

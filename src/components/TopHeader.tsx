@@ -71,8 +71,8 @@ export default function TopHeader({ user, currentSection, onToggleSidebar }: Top
 
         <div className="flex items-center space-x-3">
           <div className="hidden xl:flex items-center space-x-2 px-3 py-1.5 rounded-full bg-[#EAF7EE] border border-[#B6E2C2] text-[13px] text-[#0E5A26] font-medium">
-            <span className="h-2 w-2 rounded-full bg-[#107E3E] animate-pulse" aria-hidden="true" />
-            <span>PostgreSQL 16 • RLS Active</span>
+            <span className="h-2 w-2 rounded-full bg-[#107E3E]" aria-hidden="true" />
+            <span>Central FDR Registry Synchronized</span>
           </div>
 
           <div className="flex items-center space-x-2 text-[13px] text-[#595959] bg-[#EEF3F9] py-1.5 px-3 rounded-lg border border-[#D2DFEE]">

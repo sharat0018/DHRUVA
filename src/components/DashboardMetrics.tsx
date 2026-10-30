@@ -36,12 +36,20 @@ export default function DashboardMetrics({
     );
   }
 
-  const roleTitle = currentRole.replace(/_/g, ' ');
+  const ROLE_NAMES: Record<string, string> = {
+    INSTITUTION_USER: 'Technical Institution',
+    REGIONAL_OFFICER: 'Regional Officer',
+    VERIFICATION_OFFICER: 'Bank Verification Cell',
+    RELEASE_APPROVER: 'Statutory Release Authority',
+    AICTE_ADMINISTRATOR: 'AICTE Headquarters Admin',
+    AUDITOR: 'Statutory Audit Wing',
+  };
+  const roleTitle = ROLE_NAMES[currentRole] || currentRole.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 
   return (
     <div className="space-y-6">
       {/* 6 Key Statutory Metric Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         {/* Total Registry */}
         <div className="rounded-xl border border-[#D2DFEE] bg-white p-4 shadow-xs flex flex-col justify-between">
           <div className="flex items-center justify-between text-[#595959]">
@@ -136,7 +144,7 @@ export default function DashboardMetrics({
                   </span>
                 </div>
                 <p className="text-[14px] text-[#595959] mt-1 leading-normal">
-                  Statutory obligations assigned to: <span className="font-semibold text-[#262626] capitalize">{roleTitle.toLowerCase()}</span>
+                  Statutory obligations assigned to: <span className="font-semibold text-[#1F497D]">{roleTitle}</span>
                 </p>
               </div>
 
@@ -169,7 +177,7 @@ export default function DashboardMetrics({
                   >
                     <div className="space-y-1">
                       <div className="flex items-center space-x-2">
-                        <span className="font-mono text-[13px] font-medium text-[#1F497D] bg-[#EEF3F9] px-2 py-0.5 rounded border border-[#D2DFEE]">
+                        <span className="text-[13px] font-semibold text-[#1F497D] bg-[#EEF3F9] px-2.5 py-0.5 rounded border border-[#D2DFEE] tracking-wide tabular-nums">
                           {item.referenceNumber}
                         </span>
                         <StateBadge state={item.currentState} />

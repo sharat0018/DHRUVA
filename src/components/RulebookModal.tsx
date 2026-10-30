@@ -205,6 +205,8 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activatingId, setActivatingId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedEdition, setSelectedEdition] = useState('');
 
   useEffect(() => {
     if (!isOpen) return;
@@ -253,6 +255,24 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
 
   const isAdmin = currentRole === 'AICTE_ADMINISTRATOR';
 
+  const editions = Array.from(new Set(rules.map((r) => r.edition))).filter(Boolean);
+
+  const filteredRules = rules.filter((r) => {
+    if (selectedEdition && r.edition !== selectedEdition) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const title = formatRuleTitle(r.rule_key).toLowerCase();
+      const desc = formatRuleDescription(r.rule_key).toLowerCase();
+      const cat = formatRuleCategory(r.rule_key).toLowerCase();
+      const ed = String(r.edition || '').toLowerCase();
+      const ref = formatRuleRefCode(r.rule_key, r.edition).toLowerCase();
+      if (!title.includes(q) && !desc.includes(q) && !cat.includes(q) && !ed.includes(q) && !ref.includes(q)) {
+        return false;
+      }
+    }
+    return true;
+  });
+
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-[#262626]/60 backdrop-blur-xs flex items-center justify-center p-4">
       <div className="relative w-full max-w-5xl rounded-xl bg-white shadow-2xl border border-[#D2DFEE] overflow-hidden max-h-[90vh] flex flex-col font-sans">
@@ -274,13 +294,24 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
               </p>
             </div>
           </div>
-          <button
-            onClick={onClose}
-            className="text-[#595959] hover:text-[#262626] rounded-lg p-1 text-xl font-bold min-h-[44px] min-w-[44px] flex items-center justify-center"
-            aria-label="Close modal"
-          >
-            &times;
-          </button>
+          <div className="flex items-center space-x-2">
+            <button
+              onClick={loadRules}
+              disabled={loading}
+              className="h-9 px-3 rounded-lg border border-[#D9E2EC] text-[13px] font-semibold text-[#1F497D] bg-white hover:bg-[#EEF3F9] transition flex items-center gap-1.5 disabled:opacity-50 shadow-xs"
+              title="Refresh statutory rule catalogue"
+            >
+              <span className={loading ? 'animate-spin' : ''}>↻</span>
+              <span>{loading ? 'Refreshing...' : 'Refresh Rules'}</span>
+            </button>
+            <button
+              onClick={onClose}
+              className="text-[#595959] hover:text-[#262626] rounded-lg p-1 text-xl font-bold min-h-[44px] min-w-[44px] flex items-center justify-center"
+              aria-label="Close modal"
+            >
+              &times;
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -305,6 +336,48 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
             </p>
           </div>
 
+          {/* Search & Edition Filter Bar */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-[#EEF3F9]/60 p-3 rounded-xl border border-[#D2DFEE]">
+            <div className="relative flex-1">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-[#595959] text-sm pointer-events-none" aria-hidden="true">
+                🔍
+              </span>
+              <input
+                type="text"
+                placeholder="Search regulations, parameter titles, references..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full h-9 rounded-lg border border-[#D9E2EC] bg-white py-1.5 pl-9 pr-8 text-[13px] text-[#262626] placeholder-[#595959] focus:border-[#1F497D] focus:ring-1 focus:ring-[#1F497D] outline-none"
+              />
+              {searchQuery && (
+                <button
+                  onClick={() => setSearchQuery('')}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#595959] hover:text-[#262626] text-sm font-bold"
+                  aria-label="Clear search"
+                >
+                  &times;
+                </button>
+              )}
+            </div>
+
+            {editions.length > 0 && (
+              <div className="w-full sm:w-56">
+                <select
+                  value={selectedEdition}
+                  onChange={(e) => setSelectedEdition(e.target.value)}
+                  className="w-full h-9 rounded-lg border border-[#D9E2EC] bg-white px-2.5 text-[13px] font-medium text-[#262626] outline-none cursor-pointer"
+                >
+                  <option value="">All Editions ({rules.length})</option>
+                  {editions.map((ed) => (
+                    <option key={ed} value={ed}>
+                      {ed}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+
           <div className="border border-[#D2DFEE] rounded-xl overflow-hidden shadow-2xs">
             <table className="min-w-full divide-y divide-[#D2DFEE] text-left">
               <thead className="bg-[#EEF3F9] font-semibold text-[#595959] uppercase tracking-[0.04em] text-[13px]">
@@ -327,11 +400,33 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
                 ) : rules.length === 0 ? (
                   <tr>
                     <td colSpan={isAdmin ? 6 : 5} className="text-center py-12 text-[#595959]">
-                      No statutory rules cataloged.
+                      <div className="flex flex-col items-center justify-center space-y-3">
+                        <span className="text-3xl" aria-hidden="true">📖</span>
+                        <p className="font-semibold text-[#262626] text-[15px]">No statutory rules cataloged</p>
+                        <p className="text-[13px] text-[#595959]">Click below to fetch the standard Approval Process Handbook catalog.</p>
+                        <button
+                          onClick={loadRules}
+                          className="h-9 px-4 rounded-lg bg-[#1F497D] text-white text-[13px] font-semibold hover:bg-[#16365C] transition shadow-xs"
+                        >
+                          ↻ Load Statutory Rulebook
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ) : filteredRules.length === 0 ? (
+                  <tr>
+                    <td colSpan={isAdmin ? 6 : 5} className="text-center py-12 text-[#595959]">
+                      <p className="font-semibold text-[#262626]">No rules match &quot;{searchQuery}&quot;</p>
+                      <button
+                        onClick={() => { setSearchQuery(''); setSelectedEdition(''); }}
+                        className="mt-2 text-[13px] text-[#1F497D] font-semibold hover:underline"
+                      >
+                        Reset Search Filters
+                      </button>
                     </td>
                   </tr>
                 ) : (
-                  rules.map((r) => {
+                  filteredRules.map((r) => {
                     const statusMeta = formatRuleStatus(r.status);
                     return (
                       <tr key={r.id} className="hover:bg-[#EEF3F9]/60 transition duration-150 group">

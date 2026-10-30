@@ -227,7 +227,7 @@ export default function HomePage() {
         />
 
         <div className="flex-1 overflow-y-auto">
-          <main className="p-4 sm:p-6 lg:p-8 space-y-6 max-w-7xl w-full mx-auto pb-16">
+          <main className="p-4 sm:p-6 lg:p-8 space-y-6 w-full max-w-[1600px] mx-auto pb-20">
             {/* Notification Alert Banner */}
             {bannerMessage && (
               <div className="rounded-xl bg-white border border-[#BBD8F6] p-4 text-[14px] text-[#124B88] flex items-center justify-between shadow-xs">
@@ -365,7 +365,7 @@ export default function HomePage() {
                     >
                       <div className="space-y-1.5">
                         <div className="flex items-center space-x-2">
-                          <span className="font-mono text-[13px] font-medium text-[#1F497D] bg-[#EEF3F9] px-2.5 py-0.5 rounded border border-[#D2DFEE]">
+                          <span className="text-[13px] font-semibold text-[#1F497D] bg-[#EEF3F9] px-2.5 py-0.5 rounded border border-[#D2DFEE] tracking-wide tabular-nums">
                             {item.referenceNumber}
                           </span>
                           <StateBadge state={item.currentState} />
