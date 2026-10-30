@@ -162,3 +162,35 @@ This log tracks all completed milestones, gate runs, tasks, tests, and files cha
 - **Next Milestone:** Milestone M5 (Release workflow, clearances, quote freeze, and separation of duties)
 - **Active Skills for M5:** `release-workflow`, `e2e-scenarios`.
 - **Target Scenario:** PS-6 (Authorized release, prerequisite blocking, dual-approval enforcement).
+
+---
+
+## Milestone M5: Release Workflow, Clearances & Dual Approval
+- **Status:** COMPLETED & GREEN
+- **Date:** 2026-10-30
+- **Gate Result:** PASS (`npm run gate` passed clean across `gate:fast`, `gate:db`, and Next.js `build`).
+- **Tasks Completed:**
+  - Implemented `checkReleasePrerequisites` returning specific reasons for all blocked prerequisites (Matured state, NOC upload and SHA-256 verification, zero discrepancies, zero unresolved escalated alerts).
+  - Implemented `requestDepositRelease` transitioning `Matured -> Release requested` and initializing required clearance cells (Clearance cell A, B, C) in `src/lib/release-service.ts`.
+  - Implemented `recordClearanceDecision`: decider cannot be requester; all cells must be `CLEARED` to advance to `Cleared`; any `REJECTED` moves request and deposit to `Rejected` with recorded reason.
+  - Implemented `approveRelease` with quote freeze into immutable JSON snapshot; separation of duties (approver != verifier, approver2 != approver1); and dual-approval enforcement for deposits strictly greater than ₹50 Lakhs (boundary tested at ₹5,000,000 vs ₹5,000,001).
+  - Added PostgreSQL migration `006_release_separation_of_duties.sql` enforcing separation of duties at the database engine level via trigger `trg_release_separation_of_duties`.
+  - Implemented `completeRelease` recording lifecycle discharge (`Approved -> Released`).
+  - Implemented and verified Scenario **PS-6** (End-to-end blocked release, prerequisite resolution, clearances, separation of duties, dual approvals, and completion).
+- **Files Created / Changed:**
+  - `src/lib/release-service.ts`
+  - `db/migrations/006_release_separation_of_duties.sql`
+  - `package.json`
+  - `tests/release/release-workflow.test.ts`
+  - `tests/e2e/ps-scenarios-m5.test.ts`
+- **Tests Added (6 tests, 6 passing; Total tests: 74):**
+  - Prerequisite specific block reasons, clearance cells, quote freeze survival, dual-approval boundary, separation of duties (5 tests)
+  - End-to-end scenario PS-6 (1 test)
+
+---
+
+## Current Status & Next Gate
+- **Total Passing Tests:** 74/74 across 13 test suites
+- **Next Milestone:** Milestone M6 (Dashboard, search, reports, audit view, deposit timeline, export)
+- **Active Skills for M6:** `e2e-scenarios`.
+- **Target Deliverables:** Role-based dashboards, search & filter engine, deposit timeline from audit log, CSV/PDF export, source attribution badges.
