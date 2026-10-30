@@ -10,7 +10,7 @@ export async function GET() {
       SELECT * FROM rule_versions
       ORDER BY rule_key ASC, edition DESC, created_at DESC;
     `);
-    return NextResponse.json(res.rows);
+    return NextResponse.json({ rules: res.rows });
   } catch (err: any) {
     console.error('List rules API error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });

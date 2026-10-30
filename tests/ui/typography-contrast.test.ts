@@ -196,6 +196,14 @@ describe('DHRUVA UI Design Tokens, Typography & WCAG Contrast Verification', () 
       expect(rulebookContent).toContain(".replace(/_/g, ' ')");
     });
 
+    it('verifies that Rulebook component source parses both { rules: [...] } and direct array responses', () => {
+      const rulebookPath = path.resolve(process.cwd(), 'src/components/RulebookModal.tsx');
+      const rulebookContent = fs.readFileSync(rulebookPath, 'utf8');
+
+      // Ensures defensive unpacking: Array.isArray(data) ? data : data.rules || []
+      expect(rulebookContent).toContain('Array.isArray(data) ? data : data.rules || []');
+    });
+
     it('verifies that Sidebar and App layout use docked static/sticky positioning with h-screen', () => {
       const sidebarPath = path.resolve(process.cwd(), 'src/components/Sidebar.tsx');
       const sidebarContent = fs.readFileSync(sidebarPath, 'utf8');

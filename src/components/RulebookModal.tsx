@@ -218,7 +218,8 @@ export default function RulebookModal({ isOpen, currentRole, onClose }: Rulebook
       const res = await fetch('/api/rules');
       if (!res.ok) throw new Error('Failed to load rules');
       const data = await res.json();
-      setRules(data.rules || []);
+      const rulesList = Array.isArray(data) ? data : data.rules || [];
+      setRules(rulesList);
     } catch (err: any) {
       setError(err.message);
     } finally {
