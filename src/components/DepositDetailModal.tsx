@@ -224,10 +224,14 @@ export default function DepositDetailModal({
   };
 
   const deposit = data?.deposit;
-  const documents = data?.documents || [];
-  const discrepancies = data?.discrepancies || [];
+  const documents = Array.isArray(data?.documents) ? data.documents : [];
+  const discrepancies = Array.isArray(data?.discrepancies) ? data.discrepancies : [];
   const releaseRequest = data?.releaseRequest;
-  const timeline = data?.timeline || [];
+  const timeline: any[] = Array.isArray(data?.timeline)
+    ? data.timeline
+    : Array.isArray(data?.timeline?.timeline)
+    ? data.timeline.timeline
+    : [];
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -572,27 +576,33 @@ export default function DepositDetailModal({
                     </span>
                   </div>
 
-                  <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
-                    {timeline.map((entry: any) => (
-                      <div key={entry.id} className="relative group">
-                        <div className="absolute -left-[23px] top-1 h-3 w-3 rounded-full border-2 border-white bg-[#0B3B60]"></div>
-                        <div className="bg-slate-50 rounded-lg p-3 border border-slate-200 space-y-1 text-xs">
-                          <div className="flex items-center justify-between">
-                            <span className="font-bold text-slate-900 font-mono">{entry.action}</span>
-                            <span className="text-[10px] text-slate-400">
-                              {new Date(entry.created_at).toLocaleString('en-IN')}
-                            </span>
-                          </div>
-                          {entry.reason && (
-                            <p className="text-slate-600 text-[11px]">{entry.reason}</p>
-                          )}
-                          <div className="text-[10px] text-slate-400 font-mono pt-1">
-                            Actor: {entry.actor_name || entry.actor_id || 'SYSTEM_CRON'} ({entry.actor_role || 'AUTOMATED'})
+                  {timeline.length === 0 ? (
+                    <div className="text-center py-8 text-xs text-slate-400">
+                      No audit events recorded for this instrument yet.
+                    </div>
+                  ) : (
+                    <div className="relative pl-6 space-y-6 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+                      {timeline.map((entry: any) => (
+                        <div key={entry.id || Math.random()} className="relative group">
+                          <div className="absolute -left-[23px] top-1 h-3 w-3 rounded-full border-2 border-white bg-[#0B3B60]"></div>
+                          <div className="bg-slate-50 rounded-lg p-3 border border-slate-200 space-y-1 text-xs">
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold text-slate-900 font-mono">{entry.action}</span>
+                              <span className="text-[10px] text-slate-400">
+                                {new Date(entry.timestamp || entry.created_at || Date.now()).toLocaleString('en-IN')}
+                              </span>
+                            </div>
+                            {entry.reason && (
+                              <p className="text-slate-600 text-[11px]">{entry.reason}</p>
+                            )}
+                            <div className="text-[10px] text-slate-400 font-mono pt-1">
+                              Actor: {entry.actorName || entry.actor_name || entry.actor_id || 'System'} ({entry.actorRole || entry.actor_role || 'AUTOMATED'})
+                            </div>
                           </div>
                         </div>
-                      </div>
-                    ))}
-                  </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 

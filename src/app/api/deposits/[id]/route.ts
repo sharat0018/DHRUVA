@@ -80,8 +80,8 @@ export async function GET(
       clearances = clrRes.rows;
     }
 
-    // 6. Fetch timeline
-    const timeline = await getDepositTimeline(id, { role, institutionId });
+    // 6. Fetch timeline and alerts
+    const timelineData = await getDepositTimeline(id, { role, institutionId });
 
     return NextResponse.json({
       deposit,
@@ -89,7 +89,8 @@ export async function GET(
       discrepancies: discRes.rows,
       verificationRecords: verRes.rows,
       releaseRequest: releaseRequest ? { ...releaseRequest, clearances } : null,
-      timeline,
+      timeline: timelineData.timeline,
+      alerts: timelineData.alertsSent,
     });
   } catch (err: any) {
     console.error('Deposit detail API error:', err);
