@@ -126,3 +126,39 @@ This log tracks all completed milestones, gate runs, tasks, tests, and files cha
 - **Next Milestone:** Milestone M4 (Alerts, renewal and escalation)
 - **Active Skills for M4:** `alerts-cron`, `state-machine`, `e2e-scenarios`.
 - **Target Scenarios:** PS-2 (Validity tracking & reminders), PS-3 (Approaching maturity & escalation), PS-4 (Renewal chain & superseding).
+
+---
+
+## Milestone M4: Alerts, Renewal & Escalation
+- **Status:** COMPLETED & GREEN
+- **Date:** 2026-10-30
+- **Gate Result:** PASS (`npm run gate` passed clean across `gate:fast`, `gate:db`, and Next.js `build`).
+- **Tasks Completed:**
+  - Implemented daily check background service (`runDailyCheck`) in `src/lib/alerts-service.ts` evaluating reminder intervals (60d, 30d, 7d) and maturity date transitions.
+  - Implemented strict idempotency: running `runDailyCheck` twice on the exact same date produces zero duplicate alerts and zero redundant state changes.
+  - Implemented alert delivery transport interface with retry handling up to `alert_max_retry_attempts` (3 attempts). Failed deliveries transition to `ESCALATED` and route to Regional Officer dashboard with audit logging.
+  - Implemented stop rule: reminder generation halts when deposit enters `Renewal pending` or terminal states.
+  - Implemented FDR renewal chain in `src/lib/deposit-service.ts` (`initiateRenewal` and `completeRenewalVerification`): replacement deposit links to parent via `parent_deposit_id`; upon replacement verification, parent deposit automatically moves to `Superseded`.
+  - Added PostgreSQL migration `005_renewal_pending_superseded.sql` supporting `Renewal pending -> Superseded` in state machine trigger.
+  - Implemented and verified Scenario **PS-2** (Validity tracking with 60d and 30d alerts), Scenario **PS-3** (Approaching maturity with retry escalation and maturity transition), and Scenario **PS-4** (Renewal chain linking and parent superseding).
+- **Files Created / Changed:**
+  - `src/lib/alerts-service.ts`
+  - `src/lib/deposit-service.ts`
+  - `src/lib/state-machine.ts`
+  - `db/migrations/005_renewal_pending_superseded.sql`
+  - `package.json`
+  - `tests/alerts/alerts-cron.test.ts`
+  - `tests/e2e/ps-scenarios-m4.test.ts`
+  - `tests/state-machine/transitions.test.ts`
+- **Tests Added (9 tests, 9 passing; Total tests: 68):**
+  - Alerts cron, idempotency, retry-to-success, retry-to-escalation, stop-on-renewal (5 tests)
+  - End-to-end scenarios PS-2, PS-3, PS-4 (3 tests)
+  - State machine transition `Renewal pending -> Superseded` (1 test)
+
+---
+
+## Current Status & Next Gate
+- **Total Passing Tests:** 68/68 across 11 test suites
+- **Next Milestone:** Milestone M5 (Release workflow, clearances, quote freeze, and separation of duties)
+- **Active Skills for M5:** `release-workflow`, `e2e-scenarios`.
+- **Target Scenario:** PS-6 (Authorized release, prerequisite blocking, dual-approval enforcement).
