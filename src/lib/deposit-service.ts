@@ -1,7 +1,7 @@
 import { PGlite } from '@electric-sql/pglite';
 import { getDb } from './db';
 import { recordAudit } from './audit';
-import { Deposit } from './types';
+import { Deposit, DepositType } from './types';
 import { transitionDepositState } from './state-machine';
 
 export interface SubmitDepositParams {
@@ -20,6 +20,27 @@ export interface ResolveDiscrepancyParams {
 
 export interface VerifyDepositParams {
   depositId: string;
+  officerId: string;
+  notes: string;
+}
+
+export interface InitiateRenewalParams {
+  parentDepositId: string;
+  actorId: string;
+  replacementDetails: {
+    depositType: DepositType;
+    referenceNumber: string;
+    bankName: string;
+    branch: string;
+    amount: number;
+    issueDate: string;
+    maturityDate: string;
+    lockInEndDate: string;
+  };
+}
+
+export interface CompleteRenewalVerificationParams {
+  replacementDepositId: string;
   officerId: string;
   notes: string;
 }
@@ -232,4 +253,137 @@ export async function verifyDeposit(
   }, db);
 
   return verifiedDeposit;
+}
+
+/**
+ * Initiates an FDR renewal chain.
+ * Transitions parent deposit from Active/Expiring/Matured -> Renewal pending,
+ * and creates replacement deposit linked via parent_deposit_id.
+ */
+export async function initiateRenewal(
+  params: InitiateRenewalParams,
+  dbClient?: PGlite
+): Promise<{ parentDeposit: Deposit; replacementDeposit: Deposit }> {
+  const db = dbClient || await getDb();
+
+  // 1. Fetch parent deposit
+  const parentRes = await db.query<Deposit>(`
+    SELECT * FROM deposits WHERE id = $1;
+  `, [params.parentDepositId]);
+
+  if (parentRes.rows.length === 0) {
+    throw new Error(`Parent deposit not found: ${params.parentDepositId}`);
+  }
+
+  const parent = parentRes.rows[0];
+  const allowedInitialStates = ['Active', 'Expiring', 'Matured'];
+  if (!allowedInitialStates.includes(parent.current_state)) {
+    throw new Error(`INVALID_RENEWAL_STATE: Renewal can only be initiated from Active, Expiring, or Matured (current: ${parent.current_state}).`);
+  }
+
+  // 2. Transition parent deposit to 'Renewal pending'
+  const updatedParent = await transitionDepositState({
+    depositId: parent.id,
+    nextState: 'Renewal pending',
+    actorId: params.actorId,
+    reason: `Institution initiated renewal with replacement instrument ${params.replacementDetails.referenceNumber}`,
+  }, db);
+
+  // 3. Create replacement deposit linked via parent_deposit_id in 'Furnished'
+  const repRes = await db.query<Deposit>(`
+    INSERT INTO deposits (
+      institution_id, deposit_type, reference_number, bank_name, branch,
+      amount, issue_date, maturity_date, lock_in_end_date, current_state,
+      parent_deposit_id, created_by, is_synthetic
+    ) VALUES (
+      $1, $2, $3, $4, $5, $6, $7, $8, $9, 'Furnished', $10, $11, true
+    ) RETURNING *;
+  `, [
+    parent.institution_id,
+    params.replacementDetails.depositType,
+    params.replacementDetails.referenceNumber,
+    params.replacementDetails.bankName,
+    params.replacementDetails.branch,
+    params.replacementDetails.amount,
+    params.replacementDetails.issueDate,
+    params.replacementDetails.maturityDate,
+    params.replacementDetails.lockInEndDate,
+    parent.id,
+    params.actorId,
+  ]);
+
+  const replacementDeposit = repRes.rows[0];
+
+  // 4. Record audit entry
+  await recordAudit({
+    actorId: params.actorId,
+    action: 'RENEWAL_INITIATED',
+    entityType: 'deposit',
+    entityId: parent.id,
+    beforeState: { state: parent.current_state },
+    afterState: {
+      state: 'Renewal pending',
+      replacementDepositId: replacementDeposit.id,
+      replacementRef: replacementDeposit.reference_number,
+    },
+    reason: `Renewal initiated. Linked to replacement instrument ${replacementDeposit.reference_number}`,
+  }, db);
+
+  return { parentDeposit: updatedParent, replacementDeposit };
+}
+
+/**
+ * Completes verification of a replacement deposit in a renewal chain.
+ * When replacement deposit is verified, automatically transitions the parent deposit to Superseded.
+ */
+export async function completeRenewalVerification(
+  params: CompleteRenewalVerificationParams,
+  dbClient?: PGlite
+): Promise<{ replacementDeposit: Deposit; parentDeposit: Deposit }> {
+  const db = dbClient || await getDb();
+
+  // 1. Fetch replacement deposit
+  const repRes = await db.query<Deposit>(`
+    SELECT * FROM deposits WHERE id = $1;
+  `, [params.replacementDepositId]);
+
+  if (repRes.rows.length === 0) {
+    throw new Error(`Replacement deposit not found: ${params.replacementDepositId}`);
+  }
+
+  const replacement = repRes.rows[0];
+  if (!replacement.parent_deposit_id) {
+    throw new Error(`NOT_A_RENEWAL: Deposit ${replacement.id} is not part of a renewal chain (no parent_deposit_id).`);
+  }
+
+  // 2. Verify replacement deposit: Furnished -> Verified
+  const verifiedReplacement = await verifyDeposit({
+    depositId: replacement.id,
+    officerId: params.officerId,
+    notes: params.notes,
+  }, db);
+
+  // 3. Automatically transition parent deposit to Superseded
+  const supersededParent = await transitionDepositState({
+    depositId: replacement.parent_deposit_id,
+    nextState: 'Superseded',
+    actorId: params.officerId,
+    reason: `Superseded automatically upon verification of replacement deposit ${replacement.reference_number}`,
+  }, db);
+
+  // 4. Record audit entry for superseding
+  await recordAudit({
+    actorId: params.officerId,
+    action: 'PARENT_DEPOSIT_SUPERSEDED',
+    entityType: 'deposit',
+    entityId: supersededParent.id,
+    beforeState: { state: 'Renewal pending' },
+    afterState: { state: 'Superseded', verifiedReplacementId: verifiedReplacement.id },
+    reason: `Original FDR superseded by replacement deposit ${verifiedReplacement.reference_number} (${verifiedReplacement.id})`,
+  }, db);
+
+  return {
+    replacementDeposit: verifiedReplacement,
+    parentDeposit: supersededParent,
+  };
 }

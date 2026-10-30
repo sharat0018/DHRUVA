@@ -12,7 +12,7 @@ export const ALLOWED_TRANSITIONS: Record<DepositState, DepositState[]> = {
   'Active': ['Expiring', 'Renewal pending', 'Superseded'],
   'Expiring': ['Matured', 'Renewal pending'],
   'Matured': ['Renewal pending', 'Release requested'],
-  'Renewal pending': ['Verified'],
+  'Renewal pending': ['Verified', 'Superseded'],
   'Superseded': [], // Terminal state for replaced deposits
   'Release requested': ['Cleared', 'Rejected'],
   'Cleared': ['Approved'],

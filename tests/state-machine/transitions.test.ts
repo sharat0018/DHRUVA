@@ -262,6 +262,16 @@ describe('State Machine & Governed Lifecycle Transitions', () => {
       }, db);
       expect(updated.current_state).toBe('Rejected');
     });
+
+    it('21. Renewal pending -> Superseded', async () => {
+      const depId = await createDepositInState('Renewal pending', 'T21');
+      const updated = await transitionDepositState({
+        depositId: depId,
+        nextState: 'Superseded',
+        reason: 'Parent deposit superseded upon replacement verification',
+      }, db);
+      expect(updated.current_state).toBe('Superseded');
+    });
   });
 
   describe('Representative Blocked Transitions & Audit Logging', () => {
