@@ -89,6 +89,48 @@ export const ROLES: {
   },
 ];
 
+export const ROLE_NAV_ITEMS: Record<
+  UserRole,
+  { id: PortalSection; label: string; icon: string; showQueueCount?: boolean; showRegistryCount?: boolean }[]
+> = {
+  INSTITUTION_USER: [
+    { id: 'OVERVIEW', label: 'Institution Dashboard', icon: '📊' },
+    { id: 'REGISTRY', label: 'My FDR Registry', icon: '📋', showRegistryCount: true },
+    { id: 'QUEUE', label: 'Compliance & Deadlines', icon: '⚡', showQueueCount: true },
+    { id: 'RULES', label: 'APH Guidelines & Rules', icon: '📖' },
+  ],
+  REGIONAL_OFFICER: [
+    { id: 'OVERVIEW', label: 'Regional Dashboard', icon: '📊' },
+    { id: 'QUEUE', label: 'Scrutiny & Clearances', icon: '⚡', showQueueCount: true },
+    { id: 'REGISTRY', label: 'Regional Deposits Registry', icon: '📋', showRegistryCount: true },
+    { id: 'RULES', label: 'APH Regulatory Clauses', icon: '📖' },
+  ],
+  VERIFICATION_OFFICER: [
+    { id: 'OVERVIEW', label: 'Verification Desk Overview', icon: '📊' },
+    { id: 'QUEUE', label: 'Bank Verification Queue', icon: '⚡', showQueueCount: true },
+    { id: 'REGISTRY', label: 'Verified Instruments', icon: '📋', showRegistryCount: true },
+    { id: 'RULES', label: 'APH Verification Rules', icon: '📖' },
+  ],
+  RELEASE_APPROVER: [
+    { id: 'OVERVIEW', label: 'Financial Authority Desk', icon: '📊' },
+    { id: 'QUEUE', label: 'Dual Approval Queue (>₹50L)', icon: '⚡', showQueueCount: true },
+    { id: 'REGISTRY', label: 'Released & Active Registry', icon: '📋', showRegistryCount: true },
+    { id: 'RULES', label: 'APH Refund & Penalty Rules', icon: '📖' },
+  ],
+  AICTE_ADMINISTRATOR: [
+    { id: 'OVERVIEW', label: 'Central Council Overview', icon: '📊' },
+    { id: 'REGISTRY', label: 'National Deposits Registry', icon: '📋', showRegistryCount: true },
+    { id: 'RULES', label: 'APH Rulebook Engine', icon: '📖' },
+    { id: 'LIFECYCLE', label: '14-State Lifecycle Machine', icon: '🔄' },
+  ],
+  AUDITOR: [
+    { id: 'OVERVIEW', label: 'Statutory Audit Dashboard', icon: '📊' },
+    { id: 'REGISTRY', label: 'Central Audit Registry', icon: '📋', showRegistryCount: true },
+    { id: 'LIFECYCLE', label: '14-State Machine Integrity', icon: '🔄' },
+    { id: 'RULES', label: 'APH Statutory Regulations', icon: '📖' },
+  ],
+};
+
 export default function Sidebar({
   currentSection,
   onSelectSection,
@@ -107,14 +149,7 @@ export default function Sidebar({
   onCloseMobile,
 }: SidebarProps) {
   const currentRoleMeta = ROLES.find((r) => r.id === currentUser.role) || ROLES[0];
-
-  const NAV_ITEMS: { id: PortalSection; label: string; icon: string; count?: number }[] = [
-    { id: 'OVERVIEW', label: 'Executive Dashboard', icon: '📊' },
-    { id: 'REGISTRY', label: 'Deposits Registry', icon: '📋', count: totalDepositsCount },
-    { id: 'QUEUE', label: 'Priority Action Queue', icon: '⚡', count: pendingActionsCount },
-    { id: 'LIFECYCLE', label: '14-State Lifecycle Machine', icon: '🔄' },
-    { id: 'RULES', label: 'APH Rulebook Engine', icon: '📖' },
-  ];
+  const navItems = ROLE_NAV_ITEMS[currentUser.role] || ROLE_NAV_ITEMS.AUDITOR;
 
   const handleNavClick = (section: PortalSection) => {
     onSelectSection(section);
@@ -264,8 +299,14 @@ export default function Sidebar({
               Portal Navigation
             </div>
 
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const isActive = currentSection === item.id;
+              const count = item.showQueueCount
+                ? pendingActionsCount
+                : item.showRegistryCount
+                ? totalDepositsCount
+                : undefined;
+
               return (
                 <button
                   key={item.id}
@@ -280,7 +321,7 @@ export default function Sidebar({
                     <span className="text-base" aria-hidden="true">{item.icon}</span>
                     <span>{item.label}</span>
                   </div>
-                  {item.count !== undefined && item.count > 0 && (
+                  {count !== undefined && count > 0 && (
                     <span
                       className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
                         item.id === 'QUEUE'
@@ -288,7 +329,7 @@ export default function Sidebar({
                           : 'bg-white/20 text-white'
                       }`}
                     >
-                      {item.count}
+                      {count}
                     </span>
                   )}
                 </button>

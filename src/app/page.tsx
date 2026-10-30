@@ -84,6 +84,17 @@ export default function HomePage() {
         setSelectedState('');
         setMinAmount('');
         setMaxAmount('');
+        const allowedSections: Record<UserRole, PortalSection[]> = {
+          INSTITUTION_USER: ['OVERVIEW', 'REGISTRY', 'QUEUE', 'RULES'],
+          REGIONAL_OFFICER: ['OVERVIEW', 'QUEUE', 'REGISTRY', 'RULES'],
+          VERIFICATION_OFFICER: ['OVERVIEW', 'QUEUE', 'REGISTRY', 'RULES'],
+          RELEASE_APPROVER: ['OVERVIEW', 'QUEUE', 'REGISTRY', 'RULES'],
+          AICTE_ADMINISTRATOR: ['OVERVIEW', 'REGISTRY', 'RULES', 'LIFECYCLE'],
+          AUDITOR: ['OVERVIEW', 'REGISTRY', 'LIFECYCLE', 'RULES'],
+        };
+        if (!allowedSections[newRole]?.includes(currentSection)) {
+          setCurrentSection('OVERVIEW');
+        }
         const roleLabels: Record<string, string> = {
           INSTITUTION_USER: 'Technical Institution (Apex Institute)',
           REGIONAL_OFFICER: 'Regional Officer (Northern Region)',
